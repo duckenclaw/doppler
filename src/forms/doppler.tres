@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FormData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/forms/form_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/forms/abilities/interact.gd" id="2"]
+[ext_resource type="Script" path="res://src/forms/abilities/shout.gd" id="3"]
+[ext_resource type="Script" path="res://src/forms/abilities/disguise.gd" id="4"]
+[ext_resource type="Script" path="res://src/forms/abilities/dodge_roll.gd" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = &"doppler"
+display_name = "Doppler"
+temperament = "Nothing"
+color = Color(0.92, 0.92, 0.95, 1)
+size = Vector2(20, 20)
+move_speed = 280.0
+ground_accel = 2600.0
+ground_friction = 3000.0
+jump_velocity = -470.0
+variable_jump = false
+air_speed = 260.0
+air_accel = 1500.0
+air_drag = 600.0
+primary = ExtResource("2")
+secondary = ExtResource("3")
+special = ExtResource("4")
+evasion = ExtResource("5")
+ability_names = PackedStringArray("Interact", "Shout", "Disguise", "Dodge Roll")
