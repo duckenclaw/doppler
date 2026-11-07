@@ -60,6 +60,7 @@ func _run() -> void:
 	await _test_golem_crush()
 	await _test_mist_gate()
 	await _test_npc_learning()
+	await _test_disguise_colors_restore()
 
 	print("RESULT: %d failures" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -312,3 +313,29 @@ func _test_npc_learning() -> void:
 		player.press(&"primary")
 		await _seconds(0.35)
 	check(player.known_forms.has(&"golem"), "talking to Golem %d times teaches the Golem form" % npc.talks_needed)
+
+
+func _test_disguise_colors_restore() -> void:
+	# Regression: after Disguise, every form rendered white (hit-flash never reset).
+	player.learn_all()
+	_form(&"doppler")
+	var npc: NPC = zone.get_node("NPCs/NPC_froggy")
+	_place(npc.global_position + Vector2(30, -2))
+	await _seconds(0.2)
+	player.press(&"special")
+	await _seconds(0.3)
+	check(player.disguise_id == &"npc" and player.body_rect.color == npc.look_color, "Disguise copies the NPC's look")
+	check(player.body_rect.self_modulate == Color.WHITE, "disguise flash clears")
+	for id in [&"golem", &"birdie", &"x", &"froggy", &"doppler"]:
+		player.set("_switch_cd", 0.0)
+		player.set_form(id)
+		await _seconds(0.3)
+		var fd: FormData = player.forms[id]
+		check(player.body_rect.color == fd.color and player.body_rect.self_modulate == Color.WHITE,
+				"after disguise, %s shows its own colour (not white)" % fd.display_name)
+	# Rapid repeated flashes must still end un-flashed.
+	for i in 5:
+		Juice.flash(player.body_rect, 0.03)
+		await _frames(1)
+	await _seconds(0.2)
+	check(player.body_rect.self_modulate == Color.WHITE, "overlapping flashes always reset")
