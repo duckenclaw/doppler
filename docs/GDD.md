@@ -1,0 +1,209 @@
+# Doppler — Game Design Document
+
+*Working draft · v0.1 · 2026-11-07*
+
+---
+
+## 1. Pitch
+
+**Doppler** is a 2D action platformer about a newborn being made of *true nothingness*. Because it is nothing, it can look like anyone it sees. But it can only *become* someone (use their strength, their movement, their way of fighting) once it truly knows them.
+
+Over the course of the game Doppler meets four people, each embodying one of the classical temperaments. Getting to know each one unlocks that person as a form. Doppler can switch between forms instantly and mid-air, and chaining one person's abilities into another's gives the player stylish, open-ended combos. Through these borrowed selves Doppler slowly works out who *it* is.
+
+**Genre:** 2D action platformer / character-switch brawler
+**Engine:** Godot 4 (GL Compatibility), built on `sidescroller-godot-template` + shared game kits
+**Pillars**
+1. **Identity through others.** Every power is a relationship. Mechanics *are* the characters.
+2. **Unlimited combos.** Instant form switching that keeps momentum turns five movesets into one huge toolkit.
+3. **Weight and impact.** Every hit is felt: hitstop, shake, flashes, knockback into terrain.
+
+---
+
+## 2. Theme & Narrative Frame
+
+Doppler is born blank: no face, no voice, no history. Looking is free (it can wear any outward appearance immediately), but appearance is hollow. Real ability comes from *understanding*: listening to someone, spending time with them, seeing the world the way they do.
+
+The four people are the four temperaments:
+
+| Person | Temperament | Essence | What Doppler learns |
+|---|---|---|---|
+| **Golem** | Phlegmatic | Calm, patient, immovable | Weight, endurance, letting force come to you |
+| **Birdie** | Melancholic | Thoughtful, distant, precise | Perspective, distance, careful aim |
+| **X** | Choleric | Driven, fierce, forceful | Momentum, aggression, breaking through |
+| **Froggy** | Sanguine | Playful, social, impulsive | Connection, improvisation, using others' energy |
+
+Each person gets a short relationship arc (meet → conversations/favours → a trial together → "knowing"). When it completes, Doppler unlocks that form. The ending asks what Doppler is when it isn't being anyone else. Its own moves (Interact, Shout, Disguise) carry that theme.
+
+> **Open question:** the Choleric character's name. "X" is a placeholder.
+
+---
+
+## 3. Core Loop
+
+1. **Explore** a level as Doppler or a known form.
+2. **Meet** a character; **get to know** them through interaction.
+3. **Unlock** their form, then **use** it in combat and traversal.
+4. **Combine** forms to defeat enemies with style and to solve traversal obstacles that need several forms.
+5. New areas and new people show up, and the loop repeats with a bigger toolkit.
+
+---
+
+## 4. Controls
+
+| Action | Key |
+|---|---|
+| Move left / right | A / D |
+| Jump | W / Space |
+| Crouch / aim down | S |
+| Primary move | J |
+| Secondary move | I |
+| Special move | K |
+| Evasion move | L |
+| Turn into known character | 1 / 2 / 3 / 4 |
+| Return to Doppler | press the **active** form's number again |
+
+All bindings are rebindable and persisted through the Settings Kit.
+
+---
+
+## 5. Forms
+
+Shared rules for all forms:
+- **Switching is instant**, has a 0.15 s cooldown, and **keeps velocity**. Switching cancels the current move, which is the main combo tool.
+- Growing into a larger form is blocked if there isn't room (red flash feedback).
+- Each form has its own collision size, gravity, speed and jump rules.
+
+### 5.1 Doppler (base form)
+The most basic movement in the game, and the fastest walker.
+- **Movement:** fastest walk speed of all forms; medium jump with **fixed height** (no variable jump); no air tricks.
+- **Primary: Interact.** Talk to NPCs and use objects. This is how Doppler gets to know people.
+- **Secondary: Shout.** A cone that pushes and briefly stuns. No damage.
+- **Special: Turn into nearest NPC.** Copies the look (colour and size) of the nearest person or enemy. Only the *visual* changes. Used as a disguise: enemies of the copied type ignore Doppler until it attacks.
+- **Evasion: Slow dodge roll.** Long, slow roll with invulnerability frames.
+
+### 5.2 Golem (Phlegmatic)
+- **Movement:** can't jump; very slow, heavy steps that shake the screen. Falling onto anyone deals damage and throws them away (crush landing).
+- **Primary: Slam.** Slow slam that throws opponents away. Extra damage if the opponent then hits terrain.
+- **Secondary: Uppercut.** Slow upward slam that launches opponents into the air.
+- **Special: Rolling Boulder.** Turns into a ball. Left/right add force; very high max speed. Damages everyone below; above speed **X** it damages anyone it touches.
+- **Evasion: Stoneskin.** Parry window. A strike landing in it is reflected back at the attacker.
+
+### 5.3 Birdie (Melancholic)
+- **Movement:** jump + **air jump**.
+- **Primary: Shot.** Fast projectile.
+- **Secondary: Grenade.** A ball that rolls and bounces, exploding after 3 s.
+- **Special: Flight.** Fast free movement in any direction that damages enemies on contact. Hitting terrain damages and stuns Birdie.
+- **Evasion: Dash.** 1 s recharge, and only available again after landing.
+
+### 5.4 X (Choleric)
+- **Movement:** normal jump. **Float:** hold jump while falling to slow the descent. **Headspike:** hitting something overhead while rising damages enemies and breaks blocks.
+- **Primary: Strike.** Quick strike that pushes both X and the enemy apart.
+- **Secondary: Stomp.** Downward force that damages everyone below and around the impact.
+- **Special: Rage.** For a short time: more damage, faster attacks, faster movement.
+- **Evasion: Mist Form.** Invincible mist. Can't attack; passes through mist gates.
+
+### 5.5 Froggy (Sanguine)
+- **Movement:** **can't walk.** Moves only by jumping, but jumps very high, has strong air control, and gravity halves near the top of the jump. **Wall Grab.**
+- **Primary: Grapple.** Fires a line. It grabs an enemy or movable object, which can then be thrown with the movement keys. If it hits a surface, it pulls Froggy there and wall-grabs.
+- **Secondary: Slime Spit.** Makes enemies **Sticky**. Sticky spreads to enemies they touch and locks them together. Sticky enemies take extra terrain damage.
+- **Special: Trap.** Leaves a floating ball that explodes near enemies and throws them away.
+- **Evasion: Bash.** Near an enemy, projectile or special object: hold to slow time and aim; release to launch Froggy one way and the target the other.
+
+---
+
+## 6. Combat System
+
+### 6.1 Damage & health
+Every damageable entity uses the shared `Health` component. Hits carry a `DamageInfo`: amount, knockback vector, stun, hitstop, shake, launch flag, terrain bonus and source.
+
+### 6.2 Knockback, launch & terrain impact
+- Knockback above a threshold puts the target in a **Launched** state.
+- A launched body that hits terrain takes **impact damage** that scales with impact speed, then bounces.
+- **Terrain bonus** multiplies impact damage (Golem's Slam ×2, Sticky ×1.5).
+- Launched enemies that hit other enemies damage both ("bowling").
+
+### 6.3 Status effects
+| Status | Effect |
+|---|---|
+| Stunned | No AI control |
+| Launched | Ballistic flight; terrain impact damage |
+| Sticky | Spreads on contact; links enemies with a spring; ×1.5 terrain damage |
+| Disguise-ignored | Enemies of the copied type don't aggro |
+
+### 6.4 Combo philosophy
+- **Momentum carries across forms.** For example, fly fast as Birdie, switch to Golem mid-air, and crush-land at speed.
+- **Form switching cancels moves**, so every move can link into any other form's move.
+- **Terrain and statuses are combo glue.** Slam an enemy into a wall, grapple it back, bash it into a sticky group, then rolling-boulder through all of them.
+- A **combo counter** rewards hits landed without a 1.5 s gap.
+
+---
+
+## 7. Enemies (prototype)
+
+| Enemy | Role | Notes |
+|---|---|---|
+| **Grunt** | Melee walker | Patrols, chases, telegraphed swing |
+| **Spitter** | Ranged | Keeps distance, fires projectiles that can be bashed or parried |
+| **Brute** | Heavy | Large, high poise (resists light knockback), slow big swing |
+| **Training Dummy** | Test target | Infinite HP, shows damage/DPS |
+
+All enemies use colour-flash on hit, i-frame blink, telegraph flash before attacking, and a death "pop" (freeze frame, burst, shrink).
+
+---
+
+## 8. Game Feel
+
+| Effect | Usage |
+|---|---|
+| **Hitstop / freeze frames** | Scaled by damage; long on heavy hits (Slam, crush, parry) |
+| **Screen shake** | Trauma-based, decays; Golem steps, impacts, explosions |
+| **Hit flash** | Target flashes white for 1–2 frames |
+| **Sprite blink** | During invulnerability frames |
+| **Squash & stretch** | Jump, land, attack windups, hits |
+| **Slow motion** | Froggy Bash aiming, parry |
+| **Particles** | Square bursts: hit sparks, dust, explosions, death pops |
+| **Damage numbers** | Floating, size scales with damage |
+| **Telegraphs** | Enemies flash orange before attacking |
+
+---
+
+## 9. World Objects
+
+- **Breakable blocks:** broken by Headspike, Slam, Boulder and explosions.
+- **Mist gates:** solid unless Doppler is in Mist Form.
+- **Movable crates:** grapple, bash and explosion targets; damage enemies when thrown.
+- **NPCs:** the four people; interacting builds "knowing".
+
+---
+
+## 10. Prototype Scope (this milestone)
+
+- Greybox only: coloured squares for terrain, enemies, Doppler and its forms.
+- All five forms with full movesets.
+- Three enemy types + training dummy.
+- A **test zone** with platforms, walls, breakables, mist gate, crates, the four NPCs (interact 3× to learn a form) and an enemy spawner.
+- **Debug HUD:** form, state, velocity, cooldowns, combo, enemies, FPS, time scale. Hotkeys:
+
+| Key | Debug action |
+|---|---|
+| F1 | Toggle HUD |
+| F2 | Unlock all forms |
+| F4 | Spawn enemy (cycles type) |
+| F5 | Toggle auto-spawn |
+| F6 | Kill all enemies |
+| F7 | God mode |
+| F8 | Slow-mo 0.25× |
+| F9 | Draw attack hitboxes |
+| F10 | Reset player |
+
+**Out of scope:** art, audio, story content, real levels, menus, saving.
+
+---
+
+## 11. Future
+
+- Relationship arcs and dialogue for each person.
+- Levels built around multi-form traversal.
+- Bosses that test specific form combinations.
+- Doppler's own identity arc: does it gain moves of its own by the end?
+- Style ranking for combos.
