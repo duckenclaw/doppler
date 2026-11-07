@@ -1,0 +1,52 @@
+class_name MeleeAbility
+extends Ability
+## Windup -> active -> recovery melee move. Subclasses set the timings/box in
+## _configure() and build the hit in make_info().
+
+var windup := 0.1
+var active := 0.06
+var recovery := 0.2
+var box_offset := Vector2(26, 0)
+var box_size := Vector2(30, 24)
+var windup_squash := Vector2(1.15, 0.85)
+var hit_squash := Vector2(0.85, 1.15)
+var lunge := 0.0               ## forward velocity during the active frames
+var _swung := false
+
+
+func _start() -> void:
+	_swung = false
+	player.velocity.x *= 0.3
+	Juice.squash(player.visual, windup_squash, windup + 0.05)
+
+
+func _update(delta: float) -> bool:
+	player.velocity.x = move_toward(player.velocity.x, 0.0, 2400.0 * delta)
+	player.apply_gravity(delta)
+	if t >= windup and t < windup + active:
+		if not _swung:
+			_swung = true
+			player.velocity.x += lunge * player.facing
+			Juice.squash(player.visual, hit_squash, 0.12)
+			_on_swing()
+		hit(front(box_offset), box_size, make_info())
+		_after_hit_check()
+	player.move_and_slide()
+	return t >= windup + active + recovery
+
+
+func make_info() -> DamageInfo:
+	return DamageInfo.make(5.0, Vector2(200 * player.facing, -100), player)
+
+
+func _on_swing() -> void:
+	pass
+
+
+func _after_hit_check() -> void:
+	pass
+
+
+## Recovery is cancellable on hit, never during the windup.
+func cancellable() -> bool:
+	return has_hit and t >= windup + active

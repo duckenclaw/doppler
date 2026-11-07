@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FormData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/forms/form_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/forms/abilities/shot.gd" id="2"]
+[ext_resource type="Script" path="res://src/forms/abilities/grenade_throw.gd" id="3"]
+[ext_resource type="Script" path="res://src/forms/abilities/flight.gd" id="4"]
+[ext_resource type="Script" path="res://src/forms/abilities/dash.gd" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = &"birdie"
+display_name = "Birdie"
+temperament = "Melancholic"
+color = Color(0.45, 0.7, 1, 1)
+size = Vector2(16, 16)
+move_speed = 210.0
+jump_velocity = -430.0
+air_jumps = 1
+air_speed = 230.0
+air_accel = 1600.0
+gravity_scale = 0.85
+max_fall = 600.0
+primary = ExtResource("2")
+secondary = ExtResource("3")
+special = ExtResource("4")
+evasion = ExtResource("5")
+ability_names = PackedStringArray("Shot", "Grenade", "Flight", "Dash")

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FormData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/forms/form_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/forms/abilities/grapple.gd" id="2"]
+[ext_resource type="Script" path="res://src/forms/abilities/slime_spit.gd" id="3"]
+[ext_resource type="Script" path="res://src/forms/abilities/trap_place.gd" id="4"]
+[ext_resource type="Script" path="res://src/forms/abilities/bash.gd" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = &"froggy"
+display_name = "Froggy"
+temperament = "Sanguine"
+color = Color(0.4, 0.85, 0.4, 1)
+size = Vector2(18, 14)
+can_walk = false
+ground_friction = 3000.0
+jump_velocity = -640.0
+jump_horizontal = 200.0
+air_speed = 270.0
+air_accel = 2600.0
+air_drag = 150.0
+gravity_scale = 0.95
+apex_gravity_scale = 0.5
+apex_threshold = 140.0
+max_fall = 650.0
+can_wall_grab = true
+primary = ExtResource("2")
+secondary = ExtResource("3")
+special = ExtResource("4")
+evasion = ExtResource("5")
+ability_names = PackedStringArray("Grapple", "Slime Spit", "Trap", "Bash")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dummy"
+display_name = "Training Dummy"
+color = Color(0.75, 0.7, 0.55, 1)
+size = Vector2(24, 36)
+max_health = 500.0
+move_speed = 0.0
+chase_speed = 0.0
+aggro_range = 0.0
+poise = 1.0
+dummy = true

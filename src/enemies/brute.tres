@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brute"
+display_name = "Brute"
+color = Color(0.55, 0.2, 0.45, 1)
+size = Vector2(38, 40)
+max_health = 120.0
+move_speed = 40.0
+chase_speed = 70.0
+poise = 2.5
+attack_damage = 20.0
+attack_range = 50.0
+attack_windup = 0.8
+attack_recovery = 0.8
+attack_cooldown = 1.6
+attack_knockback = Vector2(420, -240)
+attack_size = Vector2(46, 36)
+super_armor_windup = true

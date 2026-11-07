@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FormData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/forms/form_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/forms/abilities/strike.gd" id="2"]
+[ext_resource type="Script" path="res://src/forms/abilities/stomp.gd" id="3"]
+[ext_resource type="Script" path="res://src/forms/abilities/rage.gd" id="4"]
+[ext_resource type="Script" path="res://src/forms/abilities/mist.gd" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = &"x"
+display_name = "X"
+temperament = "Choleric"
+color = Color(0.9, 0.3, 0.35, 1)
+size = Vector2(20, 28)
+move_speed = 230.0
+ground_accel = 2400.0
+jump_velocity = -480.0
+air_speed = 230.0
+air_accel = 1500.0
+can_float = true
+float_fall_speed = 70.0
+headspike = true
+primary = ExtResource("2")
+secondary = ExtResource("3")
+special = ExtResource("4")
+evasion = ExtResource("5")
+ability_names = PackedStringArray("Strike", "Stomp", "Rage", "Mist Form")
