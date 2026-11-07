@@ -61,6 +61,7 @@ func _run() -> void:
 	await _test_mist_gate()
 	await _test_npc_learning()
 	await _test_disguise_colors_restore()
+	_test_spine_head()
 
 	print("RESULT: %d failures" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -339,3 +340,17 @@ func _test_disguise_colors_restore() -> void:
 		await _frames(1)
 	await _seconds(0.2)
 	check(player.body_rect.self_modulate == Color.WHITE, "overlapping flashes always reset")
+
+
+func _test_spine_head() -> void:
+	# Needs the spine-godot GDExtension (res://bin); referenced dynamically so the
+	# suite still compiles and runs without it.
+	if not ClassDB.class_exists("SpineSprite"):
+		print("SKIP: spine-godot extension not loaded")
+		return
+	var data = load("res://assets/spine/doppler_head/doppler_head_data.tres")
+	check(data != null and data.is_skeleton_data_loaded(), "Doppler head Spine skeleton loads")
+	if data and data.is_skeleton_data_loaded():
+		var names: Array = data.get_animations().map(func(a): return a.get_name())
+		check(names.has("idle") and names.has("boil"), "Spine head has idle + boil animations")
+		check(data.find_slot("glow_l") != null and data.find_bone("head") != null, "Spine head has head bone and glow slots")
