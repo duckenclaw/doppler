@@ -108,12 +108,16 @@ func _tween(node: Node) -> Tween:
 func flash(item: CanvasItem, duration: float = 0.08, color: Color = Color(6, 6, 6, 1)) -> void:
 	if not is_instance_valid(item):
 		return
-	item.set_meta("flash_until", _now() + duration)
+	# Token, not a timestamp: tween intervals can finish a few ms early, so a
+	# time comparison could skip the reset and leave the item stuck white.
+	# Only the most recent flash on an item restores it.
+	var token: int = int(item.get_meta("flash_token", 0)) + 1
+	item.set_meta("flash_token", token)
 	item.self_modulate = color
 	var t := _tween(item)
 	t.tween_interval(duration)
 	t.tween_callback(func():
-		if is_instance_valid(item) and _now() >= float(item.get_meta("flash_until", 0.0)) - 0.001:
+		if is_instance_valid(item) and int(item.get_meta("flash_token", 0)) == token:
 			item.self_modulate = Color.WHITE)
 
 
