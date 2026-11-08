@@ -8,13 +8,14 @@ func _configure() -> void:
 
 
 func _start() -> void:
+	var a := aim()
 	player.velocity.x = 0.0
 	Juice.squash(player.visual, Vector2(1.3, 0.8), 0.25)
 	Juice.shake(0.2)
-	Juice.ring(player, front(Vector2(20, 0)), 60.0, Color(0.9, 0.9, 1.0), 0.25)
-	var info := DamageInfo.make(0.0, Vector2(330 * dir(), -140), player, 0.03, 0.0)
+	Juice.ring(player, center() + orient(Vector2(20, 0), a), 60.0, Color(0.9, 0.9, 1.0), 0.25)
+	var info := DamageInfo.make(0.0, push(Vector2(330, -140), a), player, 0.03, 0.0)
 	info.stun = 1.0
-	hit(front(Vector2(55, 0)), Vector2(100, 60), info)
+	hit(center() + orient(Vector2(55, 0), a), orient_size(Vector2(100, 60), a), info)
 
 
 func _update(delta: float) -> bool:

@@ -9,9 +9,9 @@ func _configure() -> void:
 
 
 func _start() -> void:
-	var a := aim(Vector2(player.facing, -0.35))
+	var a := aim()
 	var p := Projectile.create(&"player", player, a * 460.0, 2.0, Color(0.45, 1.0, 0.35), Vector2(8, 8))
-	p.gravity_scale = 0.45
+	p.gravity_scale = 0.0   # flies straight along the aim
 	p.sticky = 6.0
 	p.knockback = 60.0
 	p.global_position = center() + a * 10.0

@@ -95,8 +95,25 @@ func dir() -> int:
 	return player.facing
 
 
-## 8-way aim from input; falls back to facing.
-func aim(default_dir: Vector2 = Vector2.ZERO) -> Vector2:
+## 4-way attack aim: strictly right, left, up or down, never diagonal.
+## Horizontal input wins (the way you're moving), so Right+Up attacks right;
+## Up or Down alone attacks vertically; no input attacks the way you face.
+## Aiming sideways also turns the player that way.
+func aim() -> Vector2:
+	var h := Input.get_axis("left", "right")
+	if absf(h) > 0.01:
+		player.facing = 1 if h > 0.0 else -1
+		return Vector2(player.facing, 0)
+	if Input.is_action_pressed("up"):
+		return Vector2.UP
+	if Input.is_action_pressed("crouch"):
+		return Vector2.DOWN
+	return Vector2(player.facing, 0)
+
+
+## Free 8-way aim from input, for movement moves (Flight, Dash); falls back to
+## `default_dir`, then to facing.
+func aim8(default_dir: Vector2 = Vector2.ZERO) -> Vector2:
 	var v := Vector2(Input.get_axis("left", "right"), 0.0)
 	if Input.is_action_pressed("up"):
 		v.y = -1.0
@@ -105,6 +122,28 @@ func aim(default_dir: Vector2 = Vector2.ZERO) -> Vector2:
 	if v == Vector2.ZERO:
 		v = default_dir if default_dir != Vector2.ZERO else Vector2(player.facing, 0)
 	return v.normalized()
+
+
+## Places a forward offset (x = forward, y = down) along a 4-way aim: mirrored
+## by side for a sideways aim; for up/down only the forward part is kept.
+static func orient(v: Vector2, a: Vector2) -> Vector2:
+	if a.y == 0.0:
+		return Vector2(v.x * signf(a.x), v.y)
+	return Vector2(0.0, v.x * signf(a.y))
+
+
+## A box authored for a sideways attack, turned to fit a 4-way aim.
+static func orient_size(s: Vector2, a: Vector2) -> Vector2:
+	return s if a.y == 0.0 else Vector2(s.y, s.x)
+
+
+## Knockback authored for a sideways hit (x = away, y = lift, usually < 0),
+## turned toward a 4-way aim. Up sends the target straight up; down spikes it.
+func push(kb: Vector2, a: Vector2) -> Vector2:
+	if a.y == 0.0:
+		return Vector2(kb.x * signf(a.x), kb.y)
+	var power := maxf(absf(kb.x), absf(kb.y))
+	return Vector2(player.facing * power * 0.12, power * signf(a.y))
 
 
 ## Center of the player's body in world space.

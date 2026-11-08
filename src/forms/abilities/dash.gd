@@ -18,7 +18,7 @@ func can_start() -> bool:
 
 
 func _start() -> void:
-	_dir = aim()
+	_dir = aim8()
 	player.dash_ready = player.is_on_floor()
 	Juice.squash(player.visual, Vector2(1.4, 0.7), 0.15)
 	Juice.burst(player, center(), Color(0.6, 0.85, 1.0), 8, 120.0, 3.0, 0.3, 30.0, -_dir)

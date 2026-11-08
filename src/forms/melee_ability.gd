@@ -1,7 +1,9 @@
 class_name MeleeAbility
 extends Ability
 ## Windup -> active -> recovery melee move. Subclasses set the timings/box in
-## _configure() and build the hit in make_info().
+## _configure() and build the hit in make_info(). The swing is aimed once at
+## the start (4-way, see Ability.aim()); box and knockback are authored for a
+## sideways swing and turned to fit the aim.
 
 var windup := 0.1
 var active := 0.06
@@ -11,11 +13,13 @@ var box_size := Vector2(30, 24)
 var windup_squash := Vector2(1.15, 0.85)
 var hit_squash := Vector2(0.85, 1.15)
 var lunge := 0.0               ## forward velocity during the active frames
+var aim_dir := Vector2.RIGHT   ## this swing's 4-way direction
 var _swung := false
 
 
 func _start() -> void:
 	_swung = false
+	aim_dir = aim()
 	player.velocity.x *= 0.3
 	Juice.squash(player.visual, windup_squash, windup + 0.05)
 
@@ -26,17 +30,23 @@ func _update(delta: float) -> bool:
 	if t >= windup and t < windup + active:
 		if not _swung:
 			_swung = true
-			player.velocity.x += lunge * player.facing
+			if aim_dir.y == 0.0:
+				player.velocity.x += lunge * aim_dir.x
 			Juice.squash(player.visual, hit_squash, 0.12)
 			_on_swing()
-		hit(front(box_offset), box_size, make_info())
+		hit(center() + orient(box_offset, aim_dir), orient_size(box_size, aim_dir), make_info())
 		_after_hit_check()
 	player.move_and_slide()
 	return t >= windup + active + recovery
 
 
 func make_info() -> DamageInfo:
-	return DamageInfo.make(5.0, Vector2(200 * player.facing, -100), player)
+	return DamageInfo.make(5.0, push(Vector2(200, -100), aim_dir), player)
+
+
+## Where the swing lands, for effects.
+func swing_point(offset: Vector2) -> Vector2:
+	return center() + orient(offset, aim_dir)
 
 
 func _on_swing() -> void:

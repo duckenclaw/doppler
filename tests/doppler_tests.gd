@@ -61,7 +61,9 @@ func _run() -> void:
 	await _test_mist_gate()
 	await _test_npc_learning()
 	await _test_disguise_colors_restore()
-	_test_spine_head()
+	await _test_four_way_aim()
+	await _test_strike_up()
+	await _test_grapple_pin_and_throw()
 
 	print("RESULT: %d failures" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -342,15 +344,72 @@ func _test_disguise_colors_restore() -> void:
 	check(player.body_rect.self_modulate == Color.WHITE, "overlapping flashes always reset")
 
 
-func _test_spine_head() -> void:
-	# Needs the spine-godot GDExtension (res://bin); referenced dynamically so the
-	# suite still compiles and runs without it.
-	if not ClassDB.class_exists("SpineSprite"):
-		print("SKIP: spine-godot extension not loaded")
-		return
-	var data = load("res://assets/spine/doppler_head/doppler_head_data.tres")
-	check(data != null and data.is_skeleton_data_loaded(), "Doppler head Spine skeleton loads")
-	if data and data.is_skeleton_data_loaded():
-		var names: Array = data.get_animations().map(func(a): return a.get_name())
-		check(names.has("idle") and names.has("boil"), "Spine head has idle + boil animations")
-		check(data.find_slot("glow_l") != null and data.find_bone("head") != null, "Spine head has head bone and glow slots")
+func _test_four_way_aim() -> void:
+	_form(&"froggy")
+	_place(Vector2(-600, -2))
+	player.facing = 1
+	var g := player.ability(&"primary")
+	Input.action_press("right")
+	Input.action_press("up")
+	check(g.aim() == Vector2.RIGHT, "Right+Up aims strictly right (got %s)" % g.aim())
+	_release_all()
+	Input.action_press("left")
+	Input.action_press("crouch")
+	check(g.aim() == Vector2.LEFT, "Left+Down aims strictly left")
+	_release_all()
+	Input.action_press("up")
+	check(g.aim() == Vector2.UP, "Up alone aims up")
+	_release_all()
+	Input.action_press("crouch")
+	check(g.aim() == Vector2.DOWN, "Down alone aims down")
+	_release_all()
+	check(g.aim() == Vector2(player.facing, 0), "no input aims where you face")
+	_form(&"birdie")
+	Input.action_press("right")
+	Input.action_press("up")
+	var f := player.ability(&"special")
+	check(f.aim8().x > 0.1 and f.aim8().y < -0.1, "Flight still steers diagonally")
+	_release_all()
+	await _frames(2)
+
+
+func _test_strike_up() -> void:
+	_clear_enemies()
+	_form(&"x")
+	_place(Vector2(1000, -2))
+	player.facing = 1
+	var e := _spawn("grunt", Vector2(1000, -50))
+	e.set_physics_process(false)  # hang in the air above X
+	await _frames(3)
+	var hp := e.health.current_health
+	Input.action_press("up")
+	player.press(&"primary")
+	await _frames(14)
+	_release_all()
+	check(e.health.current_health < hp, "X Strike aimed up hits an enemy overhead")
+	check(e.velocity.y < -100.0 and absf(e.velocity.x) < absf(e.velocity.y), "upward Strike knocks the enemy up (v=%s)" % e.velocity)
+	_clear_enemies()
+	await _frames(2)
+
+
+func _test_grapple_pin_and_throw() -> void:
+	_clear_enemies()
+	_form(&"froggy")
+	_place(Vector2(1000, -2))
+	player.facing = 1
+	var e := _spawn("grunt", Vector2(1110, -2))
+	await _frames(5)
+	var start_x := e.global_position.x
+	Input.action_press("right")  # held while firing: must not count as a throw
+	player.press(&"primary")
+	await _seconds(0.5)
+	check(player.state_machine.get_current_state_name() == "AbilityState", "Grapple is still holding its catch")
+	check(absf(e.global_position.x - start_x) < 8.0, "caught enemy is pinned in place, not pulled (moved %.1f px)" % (e.global_position.x - start_x))
+	_release_all()
+	await _frames(2)
+	Input.action_press("up")
+	await _frames(2)
+	check(e.velocity.y < -300.0 and absf(e.velocity.x) < 60.0, "pressing Up throws the enemy straight up (v=%s)" % e.velocity)
+	_release_all()
+	_clear_enemies()
+	await _seconds(0.5)

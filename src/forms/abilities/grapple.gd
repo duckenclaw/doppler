@@ -1,21 +1,24 @@
 extends Ability
-## Froggy · Primary · Grapple: fire a line. Grabbing an enemy or movable object
-## reels it in; then press a direction to throw it. Hitting a surface pulls
-## Froggy to it and wall-grabs.
+## Froggy · Primary · Grapple: fire a line, aimed 4-way. Catching an enemy or
+## movable object pins it where it was caught (no pulling); press a direction
+## (A/D/W/S) to throw it that way. Hitting a surface pulls Froggy to it and
+## wall-grabs.
 
 const HOOK_SPEED := 1500.0
 const RANGE := 300.0
 const PULL_SPEED := 900.0
-const HOLD_TIME := 1.2
+const HOLD_TIME := 2.5           ## let go (no throw) after this long
+const LEASH := RANGE * 1.4       ## let go if Froggy ends up this far away
 const THROW_SPEED := 760.0
 
-enum P { SHOOT, REEL, HOLD, PULL, RETRACT }
+enum P { SHOOT, HOLD, PULL, RETRACT }
 
 var _phase: P = P.SHOOT
 var _dir := Vector2.RIGHT
 var _hook := Vector2.ZERO
 var _anchor_normal := Vector2.ZERO
 var _target: Node2D = null
+var _pin := Vector2.ZERO          ## where the caught target is held
 var _phase_t := 0.0
 var _line: Line2D
 
@@ -26,7 +29,7 @@ func _configure() -> void:
 
 
 func _start() -> void:
-	_dir = aim(Vector2(player.facing, 0))
+	_dir = aim()
 	_hook = center()
 	_target = null
 	_set_phase(P.SHOOT)
@@ -62,33 +65,30 @@ func _update(delta: float) -> bool:
 					player.break_disguise()
 					Juice.hitstop(0.05)
 					Juice.burst(player, _hook, Color(1, 0.6, 0.7), 8, 120.0, 3.0)
-					_set_phase(P.REEL)
+					_pin = _target_center()
+					_place_target(_pin)
+					Juice.flash(_target_visual(), 0.08)
+					_set_phase(P.HOLD)
 				else:
 					_anchor_normal = hit_.normal
 					Juice.burst(player, _hook, Color(0.9, 0.9, 0.9), 6, 100.0, 3.0, 0.25, 60.0, _anchor_normal)
 					_set_phase(P.PULL)
 			elif _hook.distance_to(center()) > RANGE:
 				_set_phase(P.RETRACT)
-		P.REEL:
-			if not _target_valid():
-				return true
-			player.velocity = Vector2.ZERO
-			var hold := _hold_point()
-			_place_target(_target.global_position.lerp(hold, clampf(_phase_t / 0.15, 0.0, 1.0)))
-			_hook = _target_center()
-			if _phase_t >= 0.15:
-				_set_phase(P.HOLD)
 		P.HOLD:
 			if not _target_valid():
 				return true
 			player.velocity = player.velocity.move_toward(Vector2.ZERO, 800.0 * delta)
 			player.apply_gravity(delta, 0.25)
 			player.move_and_slide()
-			_place_target(_hold_point())
-			_hook = _target_center()
+			_place_target(_pin)
+			_hook = _pin
 			var throw_dir := _throw_input()
-			if throw_dir != Vector2.ZERO or _phase_t >= HOLD_TIME:
-				_throw(throw_dir if throw_dir != Vector2.ZERO else Vector2(player.facing, -0.2).normalized())
+			if throw_dir != Vector2.ZERO:
+				_throw(throw_dir)
+				return true
+			if _phase_t >= HOLD_TIME or center().distance_to(_pin) > LEASH:
+				_let_go()
 				return true
 		P.PULL:
 			var to := _hook - center()
@@ -111,27 +111,24 @@ func _update(delta: float) -> bool:
 	return false
 
 
+## A fresh direction press this frame, strictly 4-way. Keys already held when
+## the target was caught don't count, so firing while holding Right doesn't
+## throw instantly.
 func _throw_input() -> Vector2:
-	var v := Vector2.ZERO
 	if Input.is_action_just_pressed("left"):
-		v.x = -1
-	elif Input.is_action_just_pressed("right"):
-		v.x = 1
+		return Vector2.LEFT
+	if Input.is_action_just_pressed("right"):
+		return Vector2.RIGHT
 	if Input.is_action_just_pressed("up"):
-		v.y = -1
-	elif Input.is_action_just_pressed("crouch"):
-		v.y = 1
-	if v != Vector2.ZERO:
-		# Combine with held keys so diagonals work.
-		if v.x == 0:
-			v.x = Input.get_axis("left", "right")
-		if v.y == 0 and Input.is_action_pressed("up"):
-			v.y = -1
-	return v.normalized()
+		return Vector2.UP
+	if Input.is_action_just_pressed("crouch"):
+		return Vector2.DOWN
+	return Vector2.ZERO
 
 
 func _throw(d: Vector2) -> void:
-	player.facing = int(signf(d.x)) if absf(d.x) > 0.1 else player.facing
+	if d.x != 0.0:
+		player.facing = int(signf(d.x))
 	if _target is Enemy:
 		var info := DamageInfo.make(6.0, d * THROW_SPEED, player, 0.07, 0.3)
 		info.launch = true
@@ -149,8 +146,19 @@ func _throw(d: Vector2) -> void:
 	_target = null
 
 
-func _hold_point() -> Vector2:
-	return player.body_center() + Vector2(player.facing * (player.form.size.x * 0.5 + 16.0), -4.0)
+## Drop the target where it hangs, unthrown.
+func _let_go() -> void:
+	if _target is Enemy:
+		(_target as Enemy).stun(0.3)
+	elif _target is RigidBody2D:
+		(_target as RigidBody2D).freeze = false
+	_target = null
+
+
+func _target_visual() -> CanvasItem:
+	if _target is Enemy and (_target as Enemy).visual:
+		return (_target as Enemy).visual
+	return _target as CanvasItem
 
 
 func _target_center() -> Vector2:
