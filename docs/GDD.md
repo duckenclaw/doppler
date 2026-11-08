@@ -60,6 +60,8 @@ Each person gets a short relationship arc (meet → conversations/favours → a 
 | Special move | K |
 | Evasion move | L |
 | Turn into known character | 1 / 2 / 3 / 4 |
+
+**Attack aim is 4-way.** Attacks go strictly right, left, up or down, never diagonally. A held left/right wins (the way you're moving), so Right + Up attacks straight right. Up (W) or Down (S) on its own aims up or down; no direction attacks the way you face. Every form can attack in all four directions. Exceptions: Flight, Dash and Bash steer freely in 8 directions because they are movement, and Uppercut and Stomp keep their fixed shapes.
 | Return to Doppler | press the **active** form's number again |
 
 All bindings are rebindable and persisted through the Settings Kit.
@@ -104,7 +106,7 @@ The most basic movement in the game, and the fastest walker.
 
 ### 5.5 Froggy (Sanguine)
 - **Movement:** **can't walk.** Moves only by jumping, but jumps very high, has strong air control, and gravity halves near the top of the jump. **Wall Grab.**
-- **Primary: Grapple.** Fires a line. It grabs an enemy or movable object, which can then be thrown with the movement keys. If it hits a surface, it pulls Froggy there and wall-grabs.
+- **Primary: Grapple.** Fires a line (4-way aim). An enemy or movable object it catches is pinned in place where it was caught, not pulled in. Press a direction (A/D/W/S) to throw it that way; after 2.5 s, or if Froggy drifts too far, it's let go unthrown. If the line hits a surface, it pulls Froggy there and wall-grabs.
 - **Secondary: Slime Spit.** Makes enemies **Sticky**. Sticky spreads to enemies they touch and locks them together. Sticky enemies take extra terrain damage.
 - **Special: Trap.** Leaves a floating ball that explodes near enemies and throws them away.
 - **Evasion: Bash.** Near an enemy, projectile or special object: hold to slow time and aim; release to launch Froggy one way and the target the other.

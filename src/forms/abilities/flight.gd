@@ -17,7 +17,7 @@ func _configure() -> void:
 
 func _start() -> void:
 	_rehit.clear()
-	var a := aim(Vector2(player.facing, -0.3))
+	var a := aim8(Vector2(player.facing, -0.3))
 	player.velocity = a * SPEED * 0.8
 	Juice.ring(player, center(), 24.0, Color(0.6, 0.85, 1.0), 0.2)
 

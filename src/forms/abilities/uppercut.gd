@@ -13,6 +13,12 @@ func _configure() -> void:
 	hit_squash = Vector2(0.75, 1.35)
 
 
+## Always an upward swing in front of Golem; Left/Right only pick the side.
+func _start() -> void:
+	super()
+	aim_dir = Vector2(player.facing, 0)
+
+
 func make_info() -> DamageInfo:
 	var info := DamageInfo.make(14.0, Vector2(90 * dir(), -780), player, 0.11, 0.4)
 	info.launch = true

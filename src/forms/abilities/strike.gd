@@ -23,7 +23,7 @@ func _start() -> void:
 
 
 func make_info() -> DamageInfo:
-	var info := DamageInfo.make(9.0, Vector2(440 * dir(), -120), player, 0.06, 0.15)
+	var info := DamageInfo.make(9.0, push(Vector2(440, -120), aim_dir), player, 0.06, 0.15)
 	info.stun = 0.35
 	return info
 
@@ -31,4 +31,7 @@ func make_info() -> DamageInfo:
 func _after_hit_check() -> void:
 	if has_hit and not _recoiled:
 		_recoiled = true
-		player.velocity.x = -dir() * 260.0
+		if aim_dir.y == 0.0:
+			player.velocity.x = -aim_dir.x * 260.0
+		elif aim_dir.y > 0.0 and not player.is_on_floor():
+			player.velocity.y = -260.0   # pogo off whatever you hit below

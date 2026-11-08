@@ -15,7 +15,7 @@ func _configure() -> void:
 
 
 func make_info() -> DamageInfo:
-	var info := DamageInfo.make(18.0, Vector2(660 * dir(), -200), player, 0.14, 0.55)
+	var info := DamageInfo.make(18.0, push(Vector2(660, -200), aim_dir), player, 0.14, 0.55)
 	info.launch = true
 	info.terrain_bonus = 2.0
 	info.breaks_blocks = true
@@ -25,4 +25,4 @@ func make_info() -> DamageInfo:
 
 func _on_swing() -> void:
 	Juice.shake(0.15)
-	Juice.burst(player, front(Vector2(40, 18)), Color(0.7, 0.62, 0.5), 10, 160.0, 4.0, 0.3, 60.0, Vector2.UP)
+	Juice.burst(player, swing_point(Vector2(40, 18)) if aim_dir.y == 0.0 else swing_point(Vector2(40, 0)), Color(0.7, 0.62, 0.5), 10, 160.0, 4.0, 0.3, 60.0, Vector2.UP)

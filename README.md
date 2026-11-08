@@ -33,23 +33,3 @@ F7 god mode · F8 slow-mo · F9 hitboxes · F10 reset player.
 ```bash
 godot --headless --path . --script tests/test_doppler.gd
 ```
-
-## Art: Doppler head (Spine)
-
-`assets/spine/doppler_head/` holds a Spine 4.3 rig of Doppler's head, built from a
-Higgsfield-generated illustration (`source/master.png`, based on `source/concept.jpg`):
-
-- `doppler_head.spine-json` + `doppler_head.atlas` + `doppler_head.png`: skeleton
-  with bones for torso, neck, head, two hair curls, tufts and both eyes (additive
-  glow slots). Animations: `idle` (breathing, head sway, hair follow-through, eye
-  glow pulse) and `boil` (hand-drawn line jitter; play on track 1 over `idle`).
-- `parts/`: per-bone images and their boil variants. `preview/`: GIF and strip.
-- Rebuild everything from the master image:
-
-  ```bash
-  python3 tools/spine/build_doppler_head.py
-  ```
-
-Godot playback uses the official **spine-godot GDExtension** (Spine runtime 4.3,
-built for Godot 4.7.2) in `bin/`. Open `src/ui/doppler_head_preview.tscn` to see it.
-The Spine Runtimes license requires a Spine Editor license for shipped products.
