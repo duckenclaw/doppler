@@ -2,3 +2,6 @@
 _ci/
 .DS_Store
 *.tmp
+
+# IDE
+.idea/
