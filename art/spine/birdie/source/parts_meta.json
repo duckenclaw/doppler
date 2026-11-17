@@ -1,0 +1,112 @@
+{
+  "head": {
+    "width": 554,
+    "height": 426,
+    "sheet_bbox": [
+      56,
+      50,
+      315,
+      245
+    ]
+  },
+  "body": {
+    "width": 402,
+    "height": 448,
+    "sheet_bbox": [
+      375,
+      54,
+      558,
+      260
+    ]
+  },
+  "tail": {
+    "width": 590,
+    "height": 346,
+    "sheet_bbox": [
+      660,
+      90,
+      937,
+      245
+    ]
+  },
+  "scarf": {
+    "width": 284,
+    "height": 566,
+    "sheet_bbox": [
+      1062,
+      27,
+      1186,
+      292
+    ]
+  },
+  "upper_wing": {
+    "width": 222,
+    "height": 426,
+    "sheet_bbox": [
+      150,
+      299,
+      243,
+      494
+    ]
+  },
+  "wing_tip": {
+    "width": 484,
+    "height": 484,
+    "sheet_bbox": [
+      391,
+      291,
+      615,
+      515
+    ]
+  },
+  "thigh": {
+    "width": 208,
+    "height": 350,
+    "sheet_bbox": [
+      751,
+      321,
+      837,
+      478
+    ]
+  },
+  "shin": {
+    "width": 134,
+    "height": 370,
+    "sheet_bbox": [
+      1028,
+      331,
+      1077,
+      498
+    ]
+  },
+  "foot": {
+    "width": 384,
+    "height": 240,
+    "sheet_bbox": [
+      159,
+      568,
+      333,
+      670
+    ]
+  },
+  "feather": {
+    "width": 546,
+    "height": 132,
+    "sheet_bbox": [
+      459,
+      605,
+      714,
+      653
+    ]
+  },
+  "bomb": {
+    "width": 368,
+    "height": 396,
+    "sheet_bbox": [
+      800,
+      513,
+      966,
+      693
+    ]
+  }
+}
