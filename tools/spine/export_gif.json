@@ -1,0 +1,30 @@
+{
+ "class": "export-gif",
+ "exportType": "animation",
+ "skeletonType": "single",
+ "skeleton": "doppler",
+ "animationType": "all",
+ "animation": null,
+ "skinType": "current",
+ "maxBounds": true,
+ "renderImages": true,
+ "renderBones": false,
+ "renderOthers": false,
+ "scale": 30,
+ "background": {
+  "r": 0.36,
+  "g": 0.42,
+  "b": 0.59,
+  "a": 1
+ },
+ "fps": 30,
+ "lastFrame": false,
+ "msaa": 0,
+ "speed": 8,
+ "quality": 90,
+ "colors": 256,
+ "dither": false,
+ "smoothing": 8,
+ "repeat": 0,
+ "pad": true
+}

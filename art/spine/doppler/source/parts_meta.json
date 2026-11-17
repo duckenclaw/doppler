@@ -1,0 +1,114 @@
+{
+  "head": {
+    "width": 362,
+    "height": 478,
+    "sheet_bbox": [
+      248,
+      25,
+      411,
+      246
+    ]
+  },
+  "neck": {
+    "width": 156,
+    "height": 420,
+    "sheet_bbox": [
+      795,
+      37,
+      855,
+      229
+    ]
+  },
+  "torso": {
+    "width": 316,
+    "height": 420,
+    "sheet_bbox": [
+      258,
+      278,
+      398,
+      470
+    ]
+  },
+  "pelvis": {
+    "width": 248,
+    "height": 182,
+    "sheet_bbox": [
+      498,
+      393,
+      604,
+      466
+    ]
+  },
+  "upper_arm": {
+    "width": 92,
+    "height": 420,
+    "sheet_bbox": [
+      715,
+      278,
+      743,
+      470
+    ]
+  },
+  "forearm": {
+    "width": 86,
+    "height": 420,
+    "sheet_bbox": [
+      836,
+      278,
+      861,
+      470
+    ]
+  },
+  "hand": {
+    "width": 188,
+    "height": 408,
+    "sheet_bbox": [
+      969,
+      291,
+      1045,
+      477
+    ]
+  },
+  "thigh": {
+    "width": 94,
+    "height": 414,
+    "sheet_bbox": [
+      319,
+      506,
+      348,
+      695
+    ]
+  },
+  "shin": {
+    "width": 88,
+    "height": 414,
+    "sheet_bbox": [
+      546,
+      506,
+      572,
+      695
+    ]
+  },
+  "foot": {
+    "width": 346,
+    "height": 178,
+    "sheet_bbox": [
+      734,
+      616,
+      889,
+      687
+    ]
+  },
+  "eye": {
+    "width": 62,
+    "height": 62
+  },
+  "eye_glow": {
+    "width": 189,
+    "height": 189
+  },
+  "eye_closed": {
+    "width": 54,
+    "height": 27
+  }
+}

@@ -209,3 +209,25 @@ All enemies use colour-flash on hit, i-frame blink, telegraph flash before attac
 - Bosses that test specific form combinations.
 - Doppler's own identity arc: does it gain moves of its own by the end?
 - Style ranking for combos.
+
+---
+
+## 12. Art Direction & Character Rig
+
+**Look:** Doppler is pure shadow, an inky black/charcoal silhouette with scratchy dry-brush hatching. A **thin, messy, hand-drawn white outline** wobbles off the edge with gaps and a second sketchy re-trace. The **eyes glow**: a hot white core plus a soft additive halo, the only light on the body. The reference drawing is `art/spine/doppler/source/reference_head.png`.
+
+**Spine rig** (`art/spine/doppler/`, Spine 4.3):
+
+| Item | Detail |
+|---|---|
+| Parts | head (with curled hair tufts), neck, torso, pelvis, upper arm, forearm, hand, thigh, shin, foot; procedural eye core, eye glow, closed eye |
+| Source art | one generated parts sheet (`source/parts_sheet.png`, ElevenLabs gpt-image-2) cut and styled by `tools/spine/build_parts.py` |
+| Skeleton | 21 bones, 20 slots; back-side limbs reuse the front art tinted darker; eye glows use additive blending |
+| Constraints | two-bone IK on both legs (foot targets), knees bend forward |
+| Animations | `idle` (breathing, eye pulse, blink), `walk`, `jump`, `fall`, `land` |
+| Runtime files | `export/doppler.json`, `doppler.atlas`, `doppler.png` |
+| Previews | `preview/*.gif` |
+
+Rebuild everything with `tools/spine/build.sh`. Open `art/spine/doppler/doppler.spine` in the Spine editor to tweak. Edits made in the editor are overwritten by the next script build, so either change the scripts or stop using the script for that asset.
+
+**Known limits:** the hair tufts are baked into the head image, so they don't sway on their own. Godot integration (spine-godot runtime vs Godot 4.8 beta) is still to do.
