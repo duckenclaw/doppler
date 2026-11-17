@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
-# Rebuild the Doppler Spine character end to end:
+# Rebuild a Spine character end to end:
 #   parts sheet -> styled part PNGs -> skeleton JSON -> .spine project ->
 #   runtime export (json + atlas) -> preview GIFs.
+# Usage: tools/spine/build.sh [doppler|golem|all]   (default: all)
 # Needs python3 (Pillow, numpy, scipy) and Spine 4.3 with a CLI-capable licence.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 SPINE="${SPINE:-/Applications/Spine.app/Contents/MacOS/Spine}"
-ART=art/spine/doppler
-run() { perl -e 'alarm 600; exec @ARGV' "$@" 2>&1 | grep -E "Complete|ERROR|WARNING" || true; }
+run() { perl -e 'alarm 900; exec @ARGV' "$@" 2>&1 | grep -E "Complete|ERROR|WARNING" || true; }
 
-python3 tools/spine/build_parts.py >/dev/null
-python3 tools/spine/build_skeleton.py
-rm -f "$ART/doppler.spine" "$ART"/preview/*.gif
-run "$SPINE" -i "$ART/doppler.json" -o "$ART/doppler.spine" -r
-run "$SPINE" -i "$ART/doppler.spine" -o "$ART/export" -e json+pack
-run "$SPINE" -i "$ART/doppler.spine" -o "$ART/preview" -e tools/spine/export_gif.json
-ls "$ART/export" "$ART/preview"
+build() {
+  local c="$1" art="$PWD/art/spine/$1"   # absolute: Spine resolves -o relative to the project
+  echo "== $c"
+  python3 "tools/spine/${c}_parts.py" >/dev/null
+  python3 "tools/spine/${c}_rig.py"
+  rm -f "$art/$c.spine" "$art"/preview/*.gif
+  run "$SPINE" -i "$art/$c.json" -o "$art/$c.spine" -r
+  run "$SPINE" -i "$art/$c.spine" -o "$art/export" -e json+pack
+  run "$SPINE" -i "$art/$c.spine" -o "$art/preview" --set "skeleton=$c" -e "$PWD/tools/spine/export_gif.json"
+}
+
+case "${1:-all}" in
+  all) for c in doppler golem; do build "$c"; done ;;
+  *) build "$1" ;;
+esac

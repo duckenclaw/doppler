@@ -228,6 +228,16 @@ All enemies use colour-flash on hit, i-frame blink, telegraph flash before attac
 | Runtime files | `export/doppler.json`, `doppler.atlas`, `doppler.png` |
 | Previews | `preview/*.gif` |
 
-Rebuild everything with `tools/spine/build.sh`. Open `art/spine/doppler/doppler.spine` in the Spine editor to tweak. Edits made in the editor are overwritten by the next script build, so either change the scripts or stop using the script for that asset.
+Rebuild a character with `tools/spine/build.sh <doppler|golem>` (or `all`). Open `art/spine/doppler/doppler.spine` in the Spine editor to tweak. Edits made in the editor are overwritten by the next script build, so either change the scripts or stop using the script for that asset.
 
 **Known limits:** the hair tufts are baked into the head image, so they don't sway on their own. Godot integration (spine-godot runtime vs Godot 4.8 beta) is still to do.
+
+### Golem rig (`art/spine/golem/`)
+
+| Item | Detail |
+|---|---|
+| Look | Same messy white outline, but keeps the generated grey-brown cracked stone (darkened slightly) |
+| Proportions | Huge boulder torso, tiny head, gorilla-long arms with giant fists, short thick legs in a wide stance; about 1.4× Doppler's height and 4× his width (root scale 1.3) |
+| Parts | head, separate jaw (hinged for mouth opening), torso, pelvis, upper arm, forearm, fist, thigh, shin, foot, ball, dust puff (no outline) |
+| Skeleton | 24 bones, 21 slots; leg IK; hidden `ball` slot and four `dust` puffs for the transform |
+| Animations | `idle` (breathing, jaw grumble), `walk` (heavy footfalls), `slam`, `uppercut`, `roar` (jaw gape), `to_ball` (crouch and hug the knees, dust burst, swap to the ball), `ball_roll` (loop), `from_ball` |

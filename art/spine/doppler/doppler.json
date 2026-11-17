@@ -336,7 +336,7 @@
      "foot": {
       "x": 111.0,
       "y": -47.0,
-      "rotation": -0.0,
+      "rotation": 0.0,
       "width": 346,
       "height": 178
      }
@@ -356,7 +356,7 @@
      "pelvis": {
       "x": 0.0,
       "y": -21.0,
-      "rotation": -0.0,
+      "rotation": 0.0,
       "width": 248,
       "height": 182
      }
@@ -383,7 +383,7 @@
      "eye": {
       "x": 0.0,
       "y": 0.0,
-      "rotation": -0.0,
+      "rotation": 0.0,
       "width": 62,
       "height": 62,
       "scaleX": 0.82,
@@ -400,7 +400,7 @@
      "eye": {
       "x": 0.0,
       "y": 0.0,
-      "rotation": -0.0,
+      "rotation": 0.0,
       "width": 62,
       "height": 62
      },
@@ -415,7 +415,7 @@
      "eye_glow": {
       "x": 0.0,
       "y": 0.0,
-      "rotation": -0.0,
+      "rotation": 0.0,
       "width": 189,
       "height": 189,
       "scaleX": 1.25,
@@ -426,7 +426,7 @@
      "eye_glow": {
       "x": 0.0,
       "y": 0.0,
-      "rotation": -0.0,
+      "rotation": 0.0,
       "width": 189,
       "height": 189,
       "scaleX": 1.5,
@@ -455,7 +455,7 @@
      "foot": {
       "x": 111.0,
       "y": -47.0,
-      "rotation": -0.0,
+      "rotation": 0.0,
       "width": 346,
       "height": 178
      }
