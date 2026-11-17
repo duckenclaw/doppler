@@ -194,10 +194,14 @@ def load_sheet(path: Path) -> np.ndarray:
     return np.dstack([rgb, (alpha * 255).astype(np.uint8)])
 
 
-def crop_part(rgba: np.ndarray, p: dict, scale: float, pad: int, despill_green: bool = False) -> np.ndarray:
+def crop_part(rgba: np.ndarray, p: dict, scale: float, pad: int, despill_green: bool = False,
+              despill_all: bool = False) -> np.ndarray:
     x0, y0, x1, y1 = p["bbox"]
     crop = rgba[y0:y1, x0:x1].copy()
-    if despill_green:
+    if despill_all:
+        # Pieces with no real green in them (smoke, fire): remove spill everywhere.
+        crop[..., :3] = despill(crop[..., :3])
+    elif despill_green:
         # Only semi-transparent edge pixels: solid green moss/grass must keep its colour.
         edge = crop[..., 3] < 242
         crop[..., :3][edge] = despill(crop[..., :3])[edge]
