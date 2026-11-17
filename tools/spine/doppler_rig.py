@@ -1,37 +1,28 @@
 #!/usr/bin/env python3
-"""Build the Doppler Spine skeleton + animations as Spine 4.3 JSON.
+"""Doppler Spine rig: skeleton + animations as Spine 4.3 JSON.
 
-The rig is described in *world* coordinates (y up, origin on the ground under
-the character): every image is pinned by one of its own pixels (a joint) to a
-world point, and every bone sits on a joint. This script converts all of that to
-Spine's bone-local space, samples the animations from smooth functions, writes
-art/spine/doppler/doppler.json, and renders a setup-pose preview PNG.
+The rig is described in world coordinates (see spine_rig.Rig). Writes
+art/spine/doppler/doppler.json and a setup-pose preview PNG.
 
-Run from the repo root:  python3 tools/spine/build_skeleton.py
+Run from the repo root:  python3 tools/spine/doppler_rig.py
 """
 from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
-from PIL import Image
+sys.path.insert(0, str(Path(__file__).parent))
+from spine_rig import DOWN, TAU, UP, Rig, ease, keyed, rotate_tl, sample, scale_tl, xy_tl  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "art/spine/doppler"
-IMAGES = ART / "images"
 OUT_JSON = ART / "doppler.json"
-SPINE_VERSION = "4.3.26"
 
 ARM_SCALE = 0.8      # the generated arms are very long; scale them down a bit
 NECK_SCALE = 0.62    # same for the neck stalk
 BACK_TINT = "a9a9b8ff"   # back-side limbs: dims the white outline to read as depth
-
-
-def img_size(name: str) -> tuple[int, int]:
-    with Image.open(IMAGES / f"{name}.png") as im:
-        return im.size
-
 
 # ---------------------------------------------------------------------------
 # Joint pixels inside each image (x right, y down), measured from the parts.
@@ -80,30 +71,6 @@ NECK_BASE = (NECK_BASE[0], NECK_BASE[1] - 24.0)                # tuck neck into 
 nb, nt = J["neck"]["bot"], J["neck"]["top"]
 NECK_TOP = (NECK_BASE[0] + (nt[0] - nb[0]) * NECK_SCALE, NECK_BASE[1] + (nb[1] - nt[1]) * NECK_SCALE)
 
-# Bones: name -> (parent, world_x, world_y, world_rotation_deg, length)
-DOWN = -90.0
-UP = 90.0
-neck_rot = math.degrees(math.atan2(NECK_TOP[1] - NECK_BASE[1], NECK_TOP[0] - NECK_BASE[0]))
-BONES: dict[str, tuple] = {
-    "root": (None, 0.0, 0.0, 0.0, 0.0),
-    "hip": ("root", 0.0, HIP_Y, 0.0, 0.0),
-    "torso": ("hip", WAIST[0], WAIST[1], UP, NECK_BASE[1] - WAIST[1]),
-    "neck": ("torso", NECK_BASE[0], NECK_BASE[1], neck_rot, math.dist(NECK_BASE, NECK_TOP)),
-    "head": ("neck", NECK_TOP[0], NECK_TOP[1], UP, 300.0),
-    "eye_f": ("head", 0, 0, 0.0, 0.0),   # positions filled below from the head image
-    "eye_b": ("head", 0, 0, 0.0, 0.0),
-}
-for side in ("f", "b"):
-    sx, sy = torso_pt(f"shoulder_{side}")
-    ua, fa = seg_len("upper_arm", ARM_SCALE), seg_len("forearm", ARM_SCALE)
-    BONES[f"upper_arm_{side}"] = ("torso", sx, sy, DOWN, ua)
-    BONES[f"forearm_{side}"] = (f"upper_arm_{side}", sx, sy - ua, DOWN, fa)
-    BONES[f"hand_{side}"] = (f"forearm_{side}", sx, sy - ua - fa, DOWN, 60.0)
-    hx = J["pelvis"][f"hip_{side}"][0] - J["pelvis"]["socket"][0]   # leg socket on the pelvis
-    BONES[f"thigh_{side}"] = ("hip", hx, HIP_Y, DOWN, seg_len("thigh"))
-    BONES[f"shin_{side}"] = (f"thigh_{side}", hx, KNEE_Y, DOWN, seg_len("shin"))
-    BONES[f"foot_target_{side}"] = ("root", hx, ANKLE_Y, 0.0, 0.0)
-    BONES[f"foot_{side}"] = (f"foot_target_{side}", hx, ANKLE_Y, 0.0, 80.0)
 
 
 def head_pt(key: str) -> tuple[float, float]:
@@ -112,137 +79,62 @@ def head_pt(key: str) -> tuple[float, float]:
     return (NECK_TOP[0] + (ix - hx), NECK_TOP[1] + (hy - iy))
 
 
+rig = Rig(ART / "images")
+rig.bone("hip", "root", 0.0, HIP_Y)
+rig.bone("torso", "hip", WAIST[0], WAIST[1], UP, NECK_BASE[1] - WAIST[1])
+rig.bone("neck", "torso", NECK_BASE[0], NECK_BASE[1],
+         math.degrees(math.atan2(NECK_TOP[1] - NECK_BASE[1], NECK_TOP[0] - NECK_BASE[0])),
+         math.dist(NECK_BASE, NECK_TOP))
+rig.bone("head", "neck", NECK_TOP[0], NECK_TOP[1], UP, 300.0)
 for e in ("eye_f", "eye_b"):
-    p = head_pt(e)
-    BONES[e] = ("head", p[0], p[1], 0.0, 0.0)
-
-# Slots in draw order: (slot, bone, attachment, image, anchor_px, anchor_world_from_bone?, scale, extra)
-# Each image is placed by pinning `anchor` (image px) to the bone's world origin
-# (or to an explicit world point).
-SLOTS: list[dict] = []
-
-
-def slot(name, bone, image, anchor, scale=1.0, color=None, blend=None, world=None, attachment=None):
-    SLOTS.append(dict(name=name, bone=bone, image=image, anchor=anchor, scale=scale,
-                      color=color, blend=blend, world=world, attachment=attachment or image))
+    rig.bone(e, "head", *head_pt(e))
+for side in ("f", "b"):
+    sx, sy = torso_pt(f"shoulder_{side}")
+    ua, fa = seg_len("upper_arm", ARM_SCALE), seg_len("forearm", ARM_SCALE)
+    rig.bone(f"upper_arm_{side}", "torso", sx, sy, DOWN, ua)
+    rig.bone(f"forearm_{side}", f"upper_arm_{side}", sx, sy - ua, DOWN, fa)
+    rig.bone(f"hand_{side}", f"forearm_{side}", sx, sy - ua - fa, DOWN, 60.0)
+    hx = J["pelvis"][f"hip_{side}"][0] - J["pelvis"]["socket"][0]   # leg socket on the pelvis
+    rig.bone(f"thigh_{side}", "hip", hx, HIP_Y, DOWN, seg_len("thigh"))
+    rig.bone(f"shin_{side}", f"thigh_{side}", hx, KNEE_Y, DOWN, seg_len("shin"))
+    rig.bone(f"foot_target_{side}", "root", hx, ANKLE_Y, color="ff3f00ff")
+    rig.bone(f"foot_{side}", f"foot_target_{side}", hx, ANKLE_Y, 0.0, 80.0)
 
 
 def limb_slots(side: str, tint: str | None) -> None:
-    slot(f"upper_arm_{side}", f"upper_arm_{side}", "upper_arm", J["upper_arm"]["top"], ARM_SCALE, tint)
-    slot(f"forearm_{side}", f"forearm_{side}", "forearm", J["forearm"]["top"], ARM_SCALE, tint)
-    slot(f"hand_{side}", f"hand_{side}", "hand", J["hand"]["wrist"], ARM_SCALE, tint)
+    rig.slot(f"upper_arm_{side}", f"upper_arm_{side}", "upper_arm", J["upper_arm"]["top"], ARM_SCALE, tint)
+    rig.slot(f"forearm_{side}", f"forearm_{side}", "forearm", J["forearm"]["top"], ARM_SCALE, tint)
+    rig.slot(f"hand_{side}", f"hand_{side}", "hand", J["hand"]["wrist"], ARM_SCALE, tint)
 
 
 def leg_slots(side: str, tint: str | None) -> None:
-    slot(f"thigh_{side}", f"thigh_{side}", "thigh", J["thigh"]["top"], 1.0, tint)
-    slot(f"shin_{side}", f"shin_{side}", "shin", J["shin"]["top"], 1.0, tint)
-    slot(f"foot_{side}", f"foot_{side}", "foot", J["foot"]["ankle"], 1.0, tint)
+    rig.slot(f"thigh_{side}", f"thigh_{side}", "thigh", J["thigh"]["top"], 1.0, tint)
+    rig.slot(f"shin_{side}", f"shin_{side}", "shin", J["shin"]["top"], 1.0, tint)
+    rig.slot(f"foot_{side}", f"foot_{side}", "foot", J["foot"]["ankle"], 1.0, tint)
 
 
+# Draw order: far limbs, body, head + eyes, near limbs.
 limb_slots("b", BACK_TINT)
 leg_slots("b", BACK_TINT)
-slot("neck", "neck", "neck", J["neck"]["bot"], NECK_SCALE)
-slot("pelvis", "hip", "pelvis", J["pelvis"]["socket"])
-slot("torso", "torso", "torso", J["torso"]["waist"])
-slot("head", "head", "head", J["head"]["neck"])
-slot("eye_b", "eye_b", "eye", None, 0.82)
-slot("eye_f", "eye_f", "eye", None, 1.0)
-slot("eye_glow_b", "eye_b", "eye_glow", None, 1.25, blend="additive")
-slot("eye_glow_f", "eye_f", "eye_glow", None, 1.5, blend="additive")
+rig.slot("neck", "neck", "neck", J["neck"]["bot"], NECK_SCALE)
+rig.slot("pelvis", "hip", "pelvis", J["pelvis"]["socket"])
+rig.slot("torso", "torso", "torso", J["torso"]["waist"])
+rig.slot("head", "head", "head", J["head"]["neck"])
+rig.slot("eye_b", "eye_b", "eye", None, 0.82)
+rig.slot("eye_f", "eye_f", "eye", None, 1.0)
+rig.slot("eye_glow_b", "eye_b", "eye_glow", None, 1.25, blend="additive")
+rig.slot("eye_glow_f", "eye_f", "eye_glow", None, 1.5, blend="additive")
 leg_slots("f", None)
 limb_slots("f", None)
-
-
-# ---------------------------------------------------------------------------
-# World -> local conversion
-# ---------------------------------------------------------------------------
-def rot(v, deg):
-    r = math.radians(deg)
-    return (v[0] * math.cos(r) - v[1] * math.sin(r), v[0] * math.sin(r) + v[1] * math.cos(r))
-
-
-def bone_json() -> list[dict]:
-    out = []
-    for name, (parent, wx, wy, wr, length) in BONES.items():
-        b = {"name": name}
-        if parent:
-            b["parent"] = parent
-            _, px, py, pr, _ = BONES[parent]
-            lx, ly = rot((wx - px, wy - py), -pr)
-            lr = wr - pr
-        else:
-            lx, ly, lr = wx, wy, wr
-        if length:
-            b["length"] = round(length, 2)
-        if abs(lx) > 1e-4:
-            b["x"] = round(lx, 2)
-        if abs(ly) > 1e-4:
-            b["y"] = round(ly, 2)
-        if abs(lr) > 1e-4:
-            b["rotation"] = round(lr, 3)
-        if name.startswith("foot_target"):
-            b["color"] = "ff3f00ff"
-        out.append(b)
-    return out
-
-
-def attachment_json(s: dict) -> dict:
-    w, h = img_size(s["image"])
-    _, bx, by, br, _ = BONES[s["bone"]]
-    sc = s["scale"]
-    if s["anchor"] is None:   # centred on the bone
-        cx, cy = bx, by
-    else:
-        ax, ay = s["anchor"]
-        cx = bx + sc * (w / 2 - ax)
-        cy = by - sc * (h / 2 - ay)
-    lx, ly = rot((cx - bx, cy - by), -br)
-    a = {"x": round(lx, 2), "y": round(ly, 2), "rotation": round(-br, 3), "width": w, "height": h}
-    if sc != 1.0:
-        a["scaleX"] = a["scaleY"] = sc
-    if s["attachment"] != s["image"]:
-        a["path"] = s["image"]
-    return a
+# Blink attachment on the eye slots.
+for side, sc in (("f", 0.9), ("b", 0.75)):
+    w, h = rig.img_size("eye_closed")
+    rig.extra_attachments[f"eye_{side}"] = {"eye_closed": {"width": w, "height": h, "scaleX": sc, "scaleY": sc}}
 
 
 # ---------------------------------------------------------------------------
 # Animations (sampled from smooth functions -> linear keys)
 # ---------------------------------------------------------------------------
-TAU = math.tau
-
-
-def sample(duration: float, fps: int, fn, loop: bool = True):
-    """Sample fn(t) into keys; for loops the last key repeats t=0 so it closes cleanly."""
-    n = max(2, round(duration * fps))
-    keys = []
-    for i in range(n + 1):
-        t = duration * i / n
-        keys.append((round(t, 4), fn(0.0 if (loop and i == n) else t)))
-    return keys
-
-
-def rotate_tl(keys):
-    return [{"time": t, "value": round(v, 3)} if t else {"value": round(v, 3)} for t, v in keys]
-
-
-def xy_tl(keys):
-    out = []
-    for t, (x, y) in keys:
-        k = {"x": round(x, 2), "y": round(y, 2)}
-        if t:
-            k["time"] = t
-        out.append(k)
-    return out
-
-
-def scale_tl(keys):
-    return xy_tl(keys)
-
-
-def ease(x: float) -> float:
-    return 0.5 - 0.5 * math.cos(math.pi * max(0.0, min(1.0, x)))
-
-
 def anim_idle() -> dict:
     T = 2.4
     w = lambda t, ph=0.0: math.sin(TAU * t / T + ph)
@@ -378,83 +270,16 @@ def anim_land() -> dict:
 
 # ---------------------------------------------------------------------------
 
-def build() -> dict:
-    skins = {}
-    for s in SLOTS:
-        skins.setdefault(s["name"], {})[s["attachment"]] = attachment_json(s)
-    # Blink attachment on the eye slots.
-    for side in ("f", "b"):
-        w, h = img_size("eye_closed")
-        skins[f"eye_{side}"]["eye_closed"] = {"width": w, "height": h, "scaleX": 0.9 if side == "f" else 0.75,
-                                              "scaleY": 0.9 if side == "f" else 0.75}
-    slots = []
-    for s in SLOTS:
-        j = {"name": s["name"], "bone": s["bone"], "attachment": s["attachment"]}
-        if s["color"]:
-            j["color"] = s["color"]
-        if s["blend"]:
-            j["blend"] = s["blend"]
-        slots.append(j)
-    # Spine 4.3 keeps all constraints in one "constraints" list (the old "ik" key is ignored).
+def main() -> None:
     constraints = [{"type": "ik", "name": f"leg_{side}_ik", "bones": [f"thigh_{side}", f"shin_{side}"],
                     "target": f"foot_target_{side}", "bendPositive": False}  # knees point forward (+x)
                    for side in ("f", "b")]
-    return {
-        "skeleton": {"hash": "doppler", "spine": SPINE_VERSION, "x": -260, "y": -10, "width": 620,
-                     "height": round(head_pt("eye_f")[1] + 260), "images": "./images/", "audio": ""},
-        "bones": bone_json(),
-        "slots": slots,
-        "constraints": constraints,
-        "skins": [{"name": "default", "attachments": skins}],
-        "animations": {"idle": anim_idle(), "walk": anim_walk(), "jump": anim_jump(),
-                       "fall": anim_fall(), "land": anim_land()},
-    }
-
-
-def preview(path: Path) -> None:
-    """Composite the setup pose (all rotation-0 images) to check placement."""
-    pad = 60
-    H = int(head_pt("eye_f")[1] + 320)
-    W = 900
-    canvas = Image.new("RGBA", (W, H), (92, 108, 150, 255))
-    ox, oy = W / 2, H - pad  # world origin in canvas px
-    for s in SLOTS:
-        im = Image.open(IMAGES / f"{s['image']}.png").convert("RGBA")
-        sc = s["scale"]
-        if sc != 1.0:
-            im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
-        _, bx, by, _, _ = BONES[s["bone"]]
-        if s["anchor"] is None:
-            ax, ay = im.width / 2, im.height / 2
-        else:
-            ax, ay = s["anchor"][0] * sc, s["anchor"][1] * sc
-        if s["color"]:
-            r, g, b, a = (int(s["color"][i:i + 2], 16) / 255 for i in (0, 2, 4, 6))
-            px = im.load()
-            for yy in range(im.height):
-                for xx in range(im.width):
-                    p = px[xx, yy]
-                    px[xx, yy] = (int(p[0] * r), int(p[1] * g), int(p[2] * b), int(p[3] * a))
-        x = int(ox + bx - ax)
-        y = int(oy - by - ay)
-        if s["blend"] == "additive":
-            layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-            layer.alpha_composite(im, (x, y))
-            base = canvas.convert("RGB")
-            from PIL import ImageChops
-            lay = Image.new("RGB", canvas.size, (0, 0, 0))
-            lay.paste(layer, mask=layer.split()[3])
-            canvas = ImageChops.add(base, lay).convert("RGBA")
-        else:
-            canvas.alpha_composite(im, (max(x, 0), max(y, 0)))
-    canvas.save(path)
-
-
-def main() -> None:
-    data = build()
+    anims = {"idle": anim_idle(), "walk": anim_walk(), "jump": anim_jump(), "fall": anim_fall(), "land": anim_land()}
+    data = rig.skeleton_json("doppler", anims, constraints,
+                             bounds=(-260, -10, 620, round(head_pt("eye_f")[1] + 260)))
     OUT_JSON.write_text(json.dumps(data, indent=1))
     (ART / "preview").mkdir(exist_ok=True)
-    preview(ART / "preview/setup_pose.png")
+    rig.preview(ART / "preview/setup_pose.png", size=(900, int(head_pt("eye_f")[1] + 320)))
     print(f"wrote {OUT_JSON.relative_to(ROOT)}: {len(data['bones'])} bones, {len(data['slots'])} slots, "
           f"animations={list(data['animations'])}")
 
