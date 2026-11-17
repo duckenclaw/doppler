@@ -2,7 +2,7 @@
 # Rebuild a Spine character end to end:
 #   parts sheet -> styled part PNGs -> skeleton JSON -> .spine project ->
 #   runtime export (json + atlas) -> preview GIFs.
-# Usage: tools/spine/build.sh [doppler|golem|all]   (default: all)
+# Usage: tools/spine/build.sh [<character>|all]   (default: all = every tools/spine/*_parts.py)
 # Needs python3 (Pillow, numpy, scipy) and Spine 4.3 with a CLI-capable licence.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -21,6 +21,6 @@ build() {
 }
 
 case "${1:-all}" in
-  all) for c in doppler golem; do build "$c"; done ;;
+  all) for p in tools/spine/*_parts.py; do c=$(basename "$p" _parts.py); build "$c"; done ;;
   *) build "$1" ;;
 esac

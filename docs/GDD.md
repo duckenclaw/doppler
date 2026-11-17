@@ -242,3 +242,13 @@ Rebuild a character with `tools/spine/build.sh <doppler|golem>` (or `all`). Open
 | Skeleton | 27 bones, 24 slots; leg IK; arms hang from the shoulder pads; hidden `ball` slot and four `dust` puffs for the transform |
 | Animations | `idle` (breathing, jaw grumble), `walk` (heavy waddle, fists swing), `slam` (fists overhead, smash), `uppercut`, `roar` (jaw gape), `to_ball` (crouch and hug the knees, dust burst, swap to the ball), `ball_roll` (loop), `from_ball` |
 | History | v1 (plain dark stone, boulder torso) takes are kept in `source/takes/v1/` |
+
+### Birdie rig (`art/spine/birdie/`)
+
+| Item | Detail |
+|---|---|
+| Look | Same fairy-tale storybook style as the Golem: a small, slightly hunched bird-folk with dusty powder-blue feathers, cream chest, drooping crest, sad half-lidded eyes and a faded mustard knitted scarf; messy white outline |
+| Body plan | Round body, head, tail fan, trailing scarf end, wings (upper wing + fingered wing tip) in place of arms, thin bird legs whose joint bends backwards; about 0.7× Doppler's height (root scale 0.85) |
+| Parts | head, body, tail, scarf, upper wing, wing tip, thigh, shin, foot, plus projectile sprites `feather` (Shot) and `bomb` (Grenade seed pod) |
+| Skeleton | 19 bones, 15 slots; leg IK (backward-bending); a `held` slot on the near wing tip shows the bomb / feather until release |
+| Animations | `idle` (melancholy droop), `walk` (quick steps, head bob), `jump`, `double_jump` (wing beat), `fall`, `land`, `shot` (feather flick), `throw` (overhand seed-bomb lob), `flight` (pitched forward, wing beats, scarf streaming), `dash` |
