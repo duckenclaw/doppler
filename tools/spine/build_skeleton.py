@@ -43,9 +43,11 @@ J = {
     "forearm": {"top": (40, 39), "bot": (42, 381)},
     "neck": {"top": (100, 40), "bot": (60, 380)},
     # The torso/pelvis art is front-facing: limbs hang from its left/right edges.
-    # Front (near) limbs go on the +x side the character faces, back limbs on -x.
-    "torso": {"neck": (167, 30), "shoulder_f": (270, 96), "shoulder_b": (48, 96), "waist": (174, 380)},
-    "pelvis": {"socket": (124, 70), "hip_f": (190, 70), "hip_b": (58, 70)},
+    # The character stands turned a little, his left side towards the camera:
+    # near ("_f") limbs are on the screen-left edge and drawn over the torso;
+    # far ("_b") limbs are on the screen-right edge, drawn behind and tinted darker.
+    "torso": {"neck": (167, 30), "shoulder_f": (48, 96), "shoulder_b": (270, 96), "waist": (174, 380)},
+    "pelvis": {"socket": (124, 70), "hip_f": (58, 70), "hip_b": (190, 70)},
     "hand": {"wrist": (77, 32)},
     "foot": {"ankle": (62, 42), "sole_y": 162},
     "head": {"neck": (170, 372), "eye_f": (268, 268), "eye_b": (204, 262)},
