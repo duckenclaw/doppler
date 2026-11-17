@@ -232,12 +232,13 @@ Rebuild a character with `tools/spine/build.sh <doppler|golem>` (or `all`). Open
 
 **Known limits:** the hair tufts are baked into the head image, so they don't sway on their own. Godot integration (spine-godot runtime vs Godot 4.8 beta) is still to do.
 
-### Golem rig (`art/spine/golem/`)
+### Golem rig (`art/spine/golem/`, v2)
 
 | Item | Detail |
 |---|---|
-| Look | Same messy white outline, but keeps the generated grey-brown cracked stone (darkened slightly) |
-| Proportions | Huge boulder torso, tiny head, gorilla-long arms with giant fists, short thick legs in a wide stance; about 1.4× Doppler's height and 4× his width (root scale 1.3) |
-| Parts | head, separate jaw (hinged for mouth opening), torso, pelvis, upper arm, forearm, fist, thigh, shin, foot, ball, dust puff (no outline) |
-| Skeleton | 24 bones, 21 slots; leg IK; hidden `ball` slot and four `dust` puffs for the transform |
-| Animations | `idle` (breathing, jaw grumble), `walk` (heavy footfalls), `slam`, `uppercut`, `roar` (jaw gape), `to_ball` (crouch and hug the knees, dust burst, swap to the ball), `ball_roll` (loop), `from_ball` |
+| Look | Hand-drawn fairy-tale storybook style: chunky painted grey-brown boulders, lush moss, grass tufts and tiny wildflowers growing on the top surfaces; yellow glowing eyes; same messy white outline as Doppler |
+| Body plan | Blocky head sunk low into the chest (no neck) with a hinged jaw, two huge mossy boulder shoulder pads, chest + belly + small pelvis, long segmented arms that bow outward with giant fists planted on the ground, short thin splayed legs; about 1.4× Doppler's height and 5× his width (root scale 1.5) |
+| Parts | head, jaw, chest, belly, pelvis, shoulder, upper arm, forearm, fist, thigh, shin, foot, ball, dust (no outline, with flying leaves) |
+| Skeleton | 27 bones, 24 slots; leg IK; arms hang from the shoulder pads; hidden `ball` slot and four `dust` puffs for the transform |
+| Animations | `idle` (breathing, jaw grumble), `walk` (heavy waddle, fists swing), `slam` (fists overhead, smash), `uppercut`, `roar` (jaw gape), `to_ball` (crouch and hug the knees, dust burst, swap to the ball), `ball_roll` (loop), `from_ball` |
+| History | v1 (plain dark stone, boulder torso) takes are kept in `source/takes/v1/` |
