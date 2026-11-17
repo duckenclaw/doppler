@@ -26,7 +26,6 @@ SPINE_VERSION = "4.3.26"
 ARM_SCALE = 0.8      # the generated arms are very long; scale them down a bit
 NECK_SCALE = 0.62    # same for the neck stalk
 BACK_TINT = "a9a9b8ff"   # back-side limbs: dims the white outline to read as depth
-BACK_X = -26.0           # back limbs sit slightly behind (character faces +x)
 
 
 def img_size(name: str) -> tuple[int, int]:
@@ -43,8 +42,10 @@ J = {
     "upper_arm": {"top": (44, 38), "bot": (44, 379)},
     "forearm": {"top": (40, 39), "bot": (42, 381)},
     "neck": {"top": (100, 40), "bot": (60, 380)},
-    "torso": {"neck": (167, 30), "shoulder": (178, 100), "waist": (174, 380)},
-    "pelvis": {"socket": (124, 112)},
+    # The torso/pelvis art is front-facing: limbs hang from its left/right edges.
+    # Front (near) limbs go on the +x side the character faces, back limbs on -x.
+    "torso": {"neck": (167, 30), "shoulder_f": (270, 96), "shoulder_b": (48, 96), "waist": (174, 380)},
+    "pelvis": {"socket": (124, 70), "hip_f": (190, 70), "hip_b": (58, 70)},
     "hand": {"wrist": (77, 32)},
     "foot": {"ankle": (62, 42), "sole_y": 162},
     "head": {"neck": (170, 372), "eye_f": (268, 268), "eye_b": (204, 262)},
@@ -62,7 +63,7 @@ def seg_len(name: str, scale: float = 1.0) -> float:
 ANKLE_Y = J["foot"]["sole_y"] - J["foot"]["ankle"][1]          # ankle height above ground
 KNEE_Y = ANKLE_Y + seg_len("shin")
 HIP_Y = KNEE_Y + seg_len("thigh")                               # leg socket height
-WAIST = (0.0, HIP_Y + 78.0)                                     # torso bottom, inside pelvis
+WAIST = (0.0, HIP_Y + 40.0)                                     # torso bottom, inside pelvis
 tw = J["torso"]
 
 
@@ -74,7 +75,6 @@ def torso_pt(key: str) -> tuple[float, float]:
 
 NECK_BASE = torso_pt("neck")
 NECK_BASE = (NECK_BASE[0], NECK_BASE[1] - 24.0)                # tuck neck into the torso
-SHOULDER = torso_pt("shoulder")
 nb, nt = J["neck"]["bot"], J["neck"]["top"]
 NECK_TOP = (NECK_BASE[0] + (nt[0] - nb[0]) * NECK_SCALE, NECK_BASE[1] + (nb[1] - nt[1]) * NECK_SCALE)
 
@@ -91,13 +91,13 @@ BONES: dict[str, tuple] = {
     "eye_f": ("head", 0, 0, 0.0, 0.0),   # positions filled below from the head image
     "eye_b": ("head", 0, 0, 0.0, 0.0),
 }
-for side, dx in (("f", 0.0), ("b", BACK_X)):
-    sx, sy = SHOULDER[0] + dx * 0.6, SHOULDER[1]
+for side in ("f", "b"):
+    sx, sy = torso_pt(f"shoulder_{side}")
     ua, fa = seg_len("upper_arm", ARM_SCALE), seg_len("forearm", ARM_SCALE)
     BONES[f"upper_arm_{side}"] = ("torso", sx, sy, DOWN, ua)
     BONES[f"forearm_{side}"] = (f"upper_arm_{side}", sx, sy - ua, DOWN, fa)
     BONES[f"hand_{side}"] = (f"forearm_{side}", sx, sy - ua - fa, DOWN, 60.0)
-    hx = dx
+    hx = J["pelvis"][f"hip_{side}"][0] - J["pelvis"]["socket"][0]   # leg socket on the pelvis
     BONES[f"thigh_{side}"] = ("hip", hx, HIP_Y, DOWN, seg_len("thigh"))
     BONES[f"shin_{side}"] = (f"thigh_{side}", hx, KNEE_Y, DOWN, seg_len("shin"))
     BONES[f"foot_target_{side}"] = ("root", hx, ANKLE_Y, 0.0, 0.0)
