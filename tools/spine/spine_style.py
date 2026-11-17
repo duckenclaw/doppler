@@ -6,6 +6,7 @@ hand-drawn white outline. Each character's *_parts.py script configures this.
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Callable
 
@@ -53,6 +54,28 @@ def cut_components(rgba: np.ndarray, merge_px: int = 5, min_area: int = 40) -> l
             "cy": float(ys.mean()), "cx": float(xs.mean()), "mask": region,
         })
     return parts
+
+
+def merge_fragments(parts: list[dict], min_big: int, attach_px: float) -> list[dict]:
+    """Keep pieces with >= min_big px; fold smaller bits (flying leaves, pebbles,
+    stray grass) into the nearest big piece within attach_px, drop the rest."""
+    big = [p for p in parts if p["mask"].sum() >= min_big]
+    for p in parts:
+        if p in big:
+            continue
+        def gap(b):
+            x0, y0, x1, y1 = b["bbox"]
+            dx = max(x0 - p["cx"], 0, p["cx"] - x1)
+            dy = max(y0 - p["cy"], 0, p["cy"] - y1)
+            return math.hypot(dx, dy)
+        target = min(big, key=gap)
+        if gap(target) > attach_px:
+            continue
+        target["mask"] = target["mask"] | p["mask"]
+        bx0, by0, bx1, by1 = target["bbox"]
+        px0, py0, px1, py1 = p["bbox"]
+        target["bbox"] = (min(bx0, px0), min(by0, py0), max(bx1, px1), max(by1, py1))
+    return big
 
 
 def assign_names(parts: list[dict], rows: list[list[str]], row_gap: float = 90) -> dict[str, dict]:
@@ -175,7 +198,9 @@ def crop_part(rgba: np.ndarray, p: dict, scale: float, pad: int, despill_green: 
     x0, y0, x1, y1 = p["bbox"]
     crop = rgba[y0:y1, x0:x1].copy()
     if despill_green:
-        crop[..., :3] = despill(crop[..., :3])
+        # Only semi-transparent edge pixels: solid green moss/grass must keep its colour.
+        edge = crop[..., 3] < 242
+        crop[..., :3][edge] = despill(crop[..., :3])[edge]
     crop = crop.astype(np.float32) / 255.0
     crop[..., 3] *= p["mask"][y0:y1, x0:x1]
     img = Image.fromarray((crop * 255).astype(np.uint8))

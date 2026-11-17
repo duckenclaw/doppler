@@ -157,14 +157,15 @@ class Rig:
                 ch = im.split()
                 im = Image.merge("RGBA", [c.point(lambda v, k=k: int(v * k)) for c, k in zip(ch, (r, g, b, a))])
             x, y = int(ox + bx - ax), int(oy - by - ay)
+            # paste() accepts negative offsets (alpha_composite does not): build a full layer.
+            layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+            layer.paste(im, (x, y), im)
             if s["blend"] == "additive":
-                layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-                layer.alpha_composite(im, (x, y))
                 lay = Image.new("RGB", canvas.size, (0, 0, 0))
                 lay.paste(layer, mask=layer.split()[3])
                 canvas = ImageChops.add(canvas.convert("RGB"), lay).convert("RGBA")
             else:
-                canvas.alpha_composite(im, (max(x, 0), max(y, 0)))
+                canvas = Image.alpha_composite(canvas, layer)
         canvas.save(path)
 
 

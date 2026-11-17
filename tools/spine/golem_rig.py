@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Golem Spine rig: skeleton + animations as Spine 4.3 JSON (shared code: spine_rig.py).
+"""Golem Spine rig (v2, mossy fairy-tale look): skeleton + animations as Spine 4.3 JSON.
 
-Huge boulder body, tiny head with a hinged jaw, giant arms, short stumpy legs
-with IK. A hidden `ball` slot and four `dust` puffs drive the rolling-boulder
-transform: crouch and hug the knees -> dust burst -> swap to the ball.
+Body plan: short thin splayed legs (IK) -> small pelvis -> belly -> big chest;
+a blocky head sunk low in front of the chest with a hinged jaw; huge mossy
+boulder shoulder pads on the chest corners, each carrying a long segmented arm
+whose giant fist rests on the ground. A hidden `ball` slot and four `dust`
+puffs drive the rolling-boulder transform (crouch, hug the knees, dust, ball).
+
+Near limbs are on the screen-left and drawn over the body; far limbs are on the
+screen-right, drawn behind and tinted darker (same convention as Doppler).
 
 Animations: idle, walk, slam, uppercut, roar, to_ball, ball_roll, from_ball.
 
@@ -17,34 +22,43 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from spine_rig import (DOWN, TAU, UP, Rig, attachment_keys, keyed, rgba_keys,  # noqa: E402
-                       rotate_tl, sample, scale_tl, xy_tl, ease)
+from spine_rig import (DOWN, TAU, UP, Rig, attachment_keys, ease, keyed,  # noqa: E402
+                       rgba_keys, rot, rotate_tl, sample, scale_tl, xy_tl)
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "art/spine/golem"
 OUT_JSON = ART / "golem.json"
 
-ARM_SCALE = 0.72      # still gorilla-long: knuckles hang near the knees
-LEG_SCALE = 0.9       # short, thick, stumpy
-JAW_SCALE = 0.85
-BALL_SCALE = 1.3
-DUST_SCALE = 0.9
-BACK_TINT = "a6a6aeff"
-WORLD_SCALE = 1.3     # root scale: ~1.4x Doppler's height, ~4x his width
-LEG_SPREAD = 230.0    # wide stance: legs sit under the torso's sides
+WORLD_SCALE = 1.5     # root scale: ~1.4x Doppler's height, ~5x his width
+LEG_SCALE = 0.6       # short, thin, splayed
+ARM_SCALE = 1.16      # long enough for the fists to rest on the ground
+FIST_SCALE = 0.95     # fists slightly smaller than the arm scale so the legs stay visible
+HEAD_SCALE = 0.68
+SHOULDER_SCALE = 0.78
+PELVIS_SCALE = 0.85
+BELLY_SCALE = 0.9
+BALL_SCALE = 2.2
+DUST_SCALE = 0.85
+BACK_TINT = "a3a3a3ff"
+LEG_SPREAD = 200.0
+SHOULDER_X = 470.0
+ARM_SPLAY = 16.0      # upper arms bow outward from the shoulders...
+ELBOW_IN = -4.0       # ...forearms keep a slight outward lean: fists planted wide
 
 # Joint pixels inside each image (x right, y down), measured from the parts.
 J = {
-    "torso": {"waist": (634, 860), "neck": (770, 92), "shoulder_f": (235, 235), "shoulder_b": (1055, 235)},
-    "pelvis": {"centre": (282, 150)},
-    "head": {"neck": (200, 296), "hinge": (96, 286)},
-    "jaw": {"hinge": (48, 50)},
-    "upper_arm": {"top": (188, 110), "bot": (188, 720)},
-    "forearm": {"top": (210, 110), "bot": (250, 640)},
-    "fist": {"wrist": (310, 70)},
-    "thigh": {"top": (206, 90), "bot": (206, 360)},
-    "shin": {"top": (174, 80), "bot": (174, 330)},
-    "foot": {"ankle": (240, 70), "sole_y": 355},
+    "pelvis": {"centre": (271, 210)},
+    "belly": {"base": (334, 470)},
+    "chest": {"base": (540, 590), "head": (560, 330), "shoulder_f": (120, 175), "shoulder_b": (960, 175)},
+    "head": {"base": (340, 555), "hinge": (120, 540)},
+    "jaw": {"hinge": (80, 55)},
+    "shoulder": {"socket": (410, 360)},
+    "upper_arm": {"top": (177, 95), "bot": (177, 505)},
+    "forearm": {"top": (240, 95), "bot": (245, 560)},
+    "fist": {"wrist": (330, 95)},
+    "thigh": {"top": (137, 60), "bot": (137, 420)},
+    "shin": {"top": (132, 55), "bot": (132, 410)},
+    "foot": {"ankle": (215, 75), "sole_y": 355},
 }
 
 
@@ -53,52 +67,68 @@ def seg(name, scale):
     return math.hypot(x1 - x0, y1 - y0) * scale
 
 
+def pin(part, key, origin, scale, at_key):
+    """World point of J[part][key], given J[part][at_key] sits at `origin`."""
+    (ix, iy), (ax, ay) = J[part][key], J[part][at_key]
+    return (origin[0] + (ix - ax) * scale, origin[1] - (iy - ay) * scale)
+
+
 # ---- world layout -------------------------------------------------------------
 ANKLE_Y = (J["foot"]["sole_y"] - J["foot"]["ankle"][1]) * LEG_SCALE
 SHIN_L, THIGH_L = seg("shin", LEG_SCALE), seg("thigh", LEG_SCALE)
 KNEE_Y = ANKLE_Y + SHIN_L
 HIP_Y = KNEE_Y + THIGH_L
-WAIST = (0.0, HIP_Y + 70.0)
-
-
-def torso_pt(key):
-    ix, iy = J["torso"][key]
-    wx, wy = J["torso"]["waist"]
-    return (WAIST[0] + ix - wx, WAIST[1] + wy - iy)
-
-
-NECK = torso_pt("neck")
-HEAD_TOP_Y = NECK[1] + J["head"]["neck"][1]
+BELLY_BASE = (0.0, HIP_Y + 150.0)
+CHEST_BASE = (0.0, HIP_Y + 470.0)
+HEAD_BASE = pin("chest", "head", CHEST_BASE, 1.0, "base")
+HEAD_BASE = (HEAD_BASE[0] + 40.0, HEAD_BASE[1])
+JAW_HINGE = pin("head", "hinge", HEAD_BASE, HEAD_SCALE, "base")
 UA, FA = seg("upper_arm", ARM_SCALE), seg("forearm", ARM_SCALE)
-BALL_R = 405 * BALL_SCALE
+BALL_R = 258 * BALL_SCALE
+TOP_Y = CHEST_BASE[1] + (J["chest"]["base"][1] - 16)
 
 rig = Rig(ART / "images")
 rig.bones["root"] = (None, 0.0, 0.0, 0.0, 0.0, {"scaleX": WORLD_SCALE, "scaleY": WORLD_SCALE})
 rig.bone("hip", "root", 0, HIP_Y)
-rig.bone("torso", "hip", *WAIST, UP, NECK[1] - WAIST[1])
-rig.bone("head", "torso", *NECK, UP, 200)
-hinge = (NECK[0] + J["head"]["hinge"][0] - J["head"]["neck"][0], NECK[1] + J["head"]["neck"][1] - J["head"]["hinge"][1])
-rig.bone("jaw", "head", *hinge, 0.0, 180)
+rig.bone("torso", "hip", *BELLY_BASE, UP, CHEST_BASE[1] - BELLY_BASE[1])
+rig.bone("chest", "torso", *CHEST_BASE, UP, 500)
+rig.bone("head", "chest", *HEAD_BASE, UP, 300)
+rig.bone("jaw", "head", *JAW_HINGE, 0.0, 300)
+INWARD = {"f": 1, "b": -1}   # rotation sign that swings an arm towards the body's centre line
+ARM_ROT = {}                 # side -> (upper arm, forearm) world rotation in the setup pose
 for side in ("f", "b"):
-    sx, sy = torso_pt(f"shoulder_{side}")
-    rig.bone(f"upper_arm_{side}", "torso", sx, sy, DOWN, UA)
-    rig.bone(f"forearm_{side}", f"upper_arm_{side}", sx, sy - UA, DOWN, FA)
-    rig.bone(f"fist_{side}", f"forearm_{side}", sx, sy - UA - FA, DOWN, 150)
+    k = INWARD[side]
+    sx = -SHOULDER_X if side == "f" else SHOULDER_X
+    sy = pin("chest", f"shoulder_{side}", CHEST_BASE, 1.0, "base")[1]
+    ua_r, fa_r = DOWN - k * ARM_SPLAY, DOWN + k * ELBOW_IN
+    ARM_ROT[side] = (ua_r, fa_r)
+    s0 = (sx, sy - 110)          # arm top tucked under the shoulder pad
+    e = (s0[0] + UA * math.cos(math.radians(ua_r)), s0[1] + UA * math.sin(math.radians(ua_r)))
+    wr = (e[0] + FA * math.cos(math.radians(fa_r)), e[1] + FA * math.sin(math.radians(fa_r)))
+    rig.bone(f"shoulder_{side}", "chest", sx, sy, DOWN, 80)
+    rig.bone(f"upper_arm_{side}", f"shoulder_{side}", *s0, ua_r, UA)
+    rig.bone(f"forearm_{side}", f"upper_arm_{side}", *e, fa_r, FA)
+    rig.bone(f"fist_{side}", f"forearm_{side}", *wr, fa_r, 200)
     hx = -LEG_SPREAD if side == "f" else LEG_SPREAD
     rig.bone(f"thigh_{side}", "hip", hx, HIP_Y, DOWN, THIGH_L)
     rig.bone(f"shin_{side}", f"thigh_{side}", hx, KNEE_Y, DOWN, SHIN_L)
     rig.bone(f"foot_target_{side}", "root", hx, ANKLE_Y, color="ff3f00ff")
     rig.bone(f"foot_{side}", f"foot_target_{side}", hx, ANKLE_Y, 0.0, 120)
 rig.bone("ball", "root", 0, BALL_R, 0.0, 0.0, color="c08040ff")
-DUST_POS = [(-420, 150), (430, 170), (-60, 330), (180, 560)]
+DUST_POS = [(-520, 160), (540, 180), (-80, 360), (220, 620)]
 for i, (x, y) in enumerate(DUST_POS):
     rig.bone(f"dust_{i}", "root", x, y)
 
 
 def arm(side, tint):
-    rig.slot(f"upper_arm_{side}", f"upper_arm_{side}", "upper_arm", J["upper_arm"]["top"], ARM_SCALE, tint)
-    rig.slot(f"forearm_{side}", f"forearm_{side}", "forearm", J["forearm"]["top"], ARM_SCALE, tint)
-    rig.slot(f"fist_{side}", f"fist_{side}", "fist", J["fist"]["wrist"], ARM_SCALE, tint)
+    # Limb art is drawn hanging straight down: rotate it by the bone's angle from DOWN.
+    ua_r, fa_r = ARM_ROT[side]
+    rig.slot(f"upper_arm_{side}", f"upper_arm_{side}", "upper_arm", J["upper_arm"]["top"], ARM_SCALE, tint,
+             rotation=ua_r - DOWN)
+    rig.slot(f"forearm_{side}", f"forearm_{side}", "forearm", J["forearm"]["top"], ARM_SCALE, tint,
+             rotation=fa_r - DOWN)
+    rig.slot(f"fist_{side}", f"fist_{side}", "fist", J["fist"]["wrist"], FIST_SCALE, tint, rotation=fa_r - DOWN)
+    rig.slot(f"shoulder_{side}", f"shoulder_{side}", "shoulder", J["shoulder"]["socket"], SHOULDER_SCALE, tint)
 
 
 def leg(side, tint):
@@ -107,13 +137,14 @@ def leg(side, tint):
     rig.slot(f"foot_{side}", f"foot_{side}", "foot", J["foot"]["ankle"], LEG_SCALE, tint)
 
 
-# Draw order: far arm/leg, pelvis, torso, jaw, head, near leg, near arm, ball, dust on top.
+# Draw order: far arm + pad, far leg, pelvis, belly, chest, jaw, head, near leg, near arm + pad.
 arm("b", BACK_TINT)
 leg("b", BACK_TINT)
-rig.slot("pelvis", "hip", "pelvis", J["pelvis"]["centre"])
-rig.slot("torso", "torso", "torso", J["torso"]["waist"])
-rig.slot("jaw", "jaw", "jaw", J["jaw"]["hinge"], JAW_SCALE)
-rig.slot("head", "head", "head", J["head"]["neck"])
+rig.slot("pelvis", "hip", "pelvis", J["pelvis"]["centre"], PELVIS_SCALE)
+rig.slot("belly", "torso", "belly", J["belly"]["base"], BELLY_SCALE)
+rig.slot("chest", "chest", "chest", J["chest"]["base"])
+rig.slot("jaw", "jaw", "jaw", J["jaw"]["hinge"], HEAD_SCALE)
+rig.slot("head", "head", "head", J["head"]["base"], HEAD_SCALE)
 leg("f", None)
 arm("f", None)
 rig.slot("ball", "ball", "ball", None, BALL_SCALE, visible=False)
@@ -131,7 +162,6 @@ def body_visible(t: float, on: bool) -> dict:
 
 
 def dust_burst(t0: float, slots: dict) -> None:
-    """Puffs pop in, swell and fade, staggered."""
     for i in range(len(DUST_POS)):
         s = t0 + 0.04 * i
         slots[f"dust_{i}"] = {
@@ -146,20 +176,27 @@ def dust_bones(t0: float, bones: dict) -> None:
         d = 1 if x >= 0 else -1
         bones[f"dust_{i}"] = {
             "scale": keyed([(0, (0.3, 0.3)), (s, (0.3, 0.3)), (s + 0.18, (1.1, 1.0)), (s + 0.55, (1.6, 1.35))], "xy"),
-            "translate": keyed([(0, (0, 0)), (s, (0, 0)), (s + 0.55, (d * 90, 70))], "xy"),
+            "translate": keyed([(0, (0, 0)), (s, (0, 0)), (s + 0.55, (d * 110, 80))], "xy"),
             "rotate": keyed([(0, 0), (s, 0), (s + 0.55, d * -14)]),
         }
 
 
-def crouch_pose(t: float) -> dict:
-    """Bone offsets for the 'hug the knees' crouch, blended by t in [0,1]."""
-    e = ease(t)
-    return {
-        # Body curls forward over the knees; upper arms reach down in front, forearms
-        # curl back towards the shins so the fists wrap around the knees.
-        "hip": (0, -420 * e), "torso": -42 * e, "head": -24 * e, "jaw": 0,
-        "upper_arm": 82 * e, "forearm": -112 * e, "fist": -25 * e,
-    }
+def crouch(v: float, side: str = "f") -> dict:
+    """'Hug the knees' pose offsets, blended by v in [0, 1]."""
+    e = ease(v)
+    k = INWARD[side]
+    return {"hip": (0, -260 * e), "torso": -14 * e, "chest": -20 * e, "head": -12 * e,
+            "upper_arm": k * 34 * e, "forearm": k * 46 * e, "fist": k * 20 * e, "shoulder": k * 6 * e}
+
+
+def pose_timelines(pts, B):
+    """Write crouch-blend timelines for every posed bone. pts = [(time, blend)]."""
+    B["hip"] = {"translate": keyed([(t, crouch(v)["hip"]) for t, v in pts], "xy")}
+    for bone in ("torso", "chest", "head"):
+        B[bone] = {"rotate": keyed([(t, crouch(v)[bone]) for t, v in pts])}
+    for side in ("f", "b"):
+        for part in ("shoulder", "upper_arm", "forearm", "fist"):
+            B[f"{part}_{side}"] = {"rotate": keyed([(t, crouch(v, side)[part]) for t, v in pts])}
 
 
 # ---- animations -----------------------------------------------------------------
@@ -168,21 +205,23 @@ def anim_idle():
     T = 3.2
     w = lambda t, ph=0.0: math.sin(TAU * t / T + ph)
     B = {
-        "hip": {"translate": xy_tl(sample(T, 12, lambda t: (0, -18 + 7 * w(t, -1.0))))},
-        "torso": {"rotate": rotate_tl(sample(T, 12, lambda t: -1.5 + 1.2 * w(t))),
+        "hip": {"translate": xy_tl(sample(T, 12, lambda t: (0, -12 + 6 * w(t, -1.0))))},
+        "torso": {"rotate": rotate_tl(sample(T, 12, lambda t: 0.8 * w(t)))},
+        "chest": {"rotate": rotate_tl(sample(T, 12, lambda t: 1.0 * w(t, 0.4))),
                   "scale": scale_tl(sample(T, 12, lambda t: (1 + 0.010 * w(t), 1 + 0.016 * w(t))))},
         "head": {"rotate": rotate_tl(sample(T, 12, lambda t: 2.5 * w(t, 0.9)))},
-        # A slow chew / grumble: the jaw drops a little twice per loop.
-        "jaw": {"rotate": keyed([(0, 0), (1.1, 0), (1.35, -9), (1.6, -2), (1.8, -7), (2.1, 0), (T, 0)])},
+        # A slow grumble: the jaw drops a little twice per loop.
+        "jaw": {"rotate": keyed([(0, 0), (1.1, 0), (1.35, -10), (1.6, -2), (1.8, -8), (2.1, 0), (T, 0)])},
     }
     for side, ph in (("f", 0.0), ("b", 1.1)):
-        B[f"upper_arm_{side}"] = {"rotate": rotate_tl(sample(T, 12, lambda t, ph=ph: 3 + 2.5 * w(t, ph + 0.4)))}
-        B[f"forearm_{side}"] = {"rotate": rotate_tl(sample(T, 12, lambda t, ph=ph: 5 + 3 * w(t, ph + 0.9)))}
-        B[f"fist_{side}"] = {"rotate": rotate_tl(sample(T, 12, lambda t, ph=ph: 2 * w(t, ph + 1.4)))}
+        k = INWARD[side]
+        B[f"shoulder_{side}"] = {"rotate": rotate_tl(sample(T, 12, lambda t, ph=ph, k=k: k * 1.5 * w(t, ph)))}
+        B[f"upper_arm_{side}"] = {"rotate": rotate_tl(sample(T, 12, lambda t, ph=ph, k=k: k * (2 + 2 * w(t, ph + 0.4))))}
+        B[f"forearm_{side}"] = {"rotate": rotate_tl(sample(T, 12, lambda t, ph=ph, k=k: k * (2 + 2.5 * w(t, ph + 0.9))))}
     return {"bones": B}
 
 
-STRIDE, LIFT = 170.0, 50.0
+STRIDE, LIFT = 140.0, 45.0
 
 
 def heavy_foot(u):
@@ -194,68 +233,69 @@ def heavy_foot(u):
 
 
 def anim_walk():
+    """Heavy waddle: big body rocks side to side, fists swing and drag forward."""
     T = 1.15
-    B = {}
-    # Heavy: the body drops hard at each footfall, sways side to side.
-    B["hip"] = {"translate": xy_tl(sample(T, 30, lambda t: (0, -40 - 22 * abs(math.cos(TAU * t / T)) ** 3)))}
-    B["torso"] = {"rotate": rotate_tl(sample(T, 30, lambda t: -4 + 3.5 * math.sin(TAU * t / T)))}
-    B["head"] = {"rotate": rotate_tl(sample(T, 30, lambda t: 2 - 2.5 * math.sin(TAU * t / T + 0.6)))}
+    B = {
+        "hip": {"translate": xy_tl(sample(T, 30, lambda t: (0, -30 - 18 * abs(math.cos(TAU * t / T)) ** 3)))},
+        "torso": {"rotate": rotate_tl(sample(T, 30, lambda t: 3.5 * math.sin(TAU * t / T)))},
+        "chest": {"rotate": rotate_tl(sample(T, 30, lambda t: -2 + 2.5 * math.sin(TAU * t / T + 0.4)))},
+        "head": {"rotate": rotate_tl(sample(T, 30, lambda t: -2.5 * math.sin(TAU * t / T + 0.8)))},
+    }
     for side, ph in (("f", 0.0), ("b", 0.5)):
         B[f"foot_target_{side}"] = {"translate": xy_tl(sample(T, 30, lambda t, ph=ph: heavy_foot(((t / T) + ph) % 1)))}
-        arm_ph = ph + 0.5
-        B[f"upper_arm_{side}"] = {"rotate": rotate_tl(sample(T, 30, lambda t, p=arm_ph: 5 + 14 * math.cos(TAU * (t / T + p))))}
-        B[f"forearm_{side}"] = {"rotate": rotate_tl(sample(T, 30, lambda t, p=arm_ph: 10 + 8 * math.cos(TAU * (t / T + p) - 0.7)))}
-        B[f"fist_{side}"] = {"rotate": rotate_tl(sample(T, 30, lambda t, p=arm_ph: 6 * math.cos(TAU * (t / T + p) - 1.3)))}
+        p = ph + 0.5
+        B[f"upper_arm_{side}"] = {"rotate": rotate_tl(sample(T, 30, lambda t, p=p: 10 * math.cos(TAU * (t / T + p))))}
+        B[f"forearm_{side}"] = {"rotate": rotate_tl(sample(T, 30, lambda t, p=p: 4 + 8 * math.cos(TAU * (t / T + p) - 0.7)))}
+        B[f"shoulder_{side}"] = {"rotate": rotate_tl(sample(T, 30, lambda t, p=p: 3 * math.cos(TAU * (t / T + p))))}
     return {"bones": B}
 
 
 def anim_slam():
-    """Both fists overhead, roar, then smash down in front."""
+    """Both fists swing up over the head (out to the sides), roar, smash down in front."""
     B = {
-        "hip": {"translate": keyed([(0, (0, -18)), (0.35, (0, 10)), (0.48, (0, -110)), (0.7, (0, -90)), (1.0, (0, -18))], "xy")},
-        "torso": {"rotate": keyed([(0, -1.5), (0.35, 10), (0.48, -24), (0.7, -20), (1.0, -1.5)])},
-        "head": {"rotate": keyed([(0, 0), (0.35, 14), (0.48, -10), (1.0, 0)])},
-        "jaw": {"rotate": keyed([(0, 0), (0.25, -28), (0.48, -32), (0.62, -8), (1.0, 0)])},
+        "hip": {"translate": keyed([(0, (0, -12)), (0.38, (0, 30)), (0.5, (0, -120)), (0.72, (0, -100)), (1.05, (0, -12))], "xy")},
+        "chest": {"rotate": keyed([(0, 0), (0.38, 7), (0.5, -12), (0.72, -10), (1.05, 0)])},
+        "head": {"rotate": keyed([(0, 0), (0.38, 12), (0.5, -8), (1.05, 0)])},
+        "jaw": {"rotate": keyed([(0, 0), (0.25, -26), (0.5, -30), (0.65, -8), (1.05, 0)])},
     }
-    for side, lag in (("f", 0.0), ("b", 0.02)):
-        B[f"upper_arm_{side}"] = {"rotate": keyed([(0, 3), (0.35 + lag, 195), (0.48 + lag, 55), (0.7, 50), (1.0, 3)])}
-        B[f"forearm_{side}"] = {"rotate": keyed([(0, 5), (0.35 + lag, 30), (0.48 + lag, -5), (0.7, 0), (1.0, 5)])}
-        B[f"fist_{side}"] = {"rotate": keyed([(0, 0), (0.35, 20), (0.48, -15), (1.0, 0)])}
+    for side in ("f", "b"):
+        k = INWARD[side]
+        B[f"upper_arm_{side}"] = {"rotate": keyed([(0, 0), (0.38, -k * 170), (0.5, k * 22), (0.72, k * 20), (1.05, 0)])}
+        B[f"forearm_{side}"] = {"rotate": keyed([(0, 0), (0.38, -k * 20), (0.5, k * 8), (1.05, 0)])}
+        B[f"shoulder_{side}"] = {"rotate": keyed([(0, 0), (0.38, -k * 18), (0.5, k * 6), (1.05, 0)])}
     return {"bones": B}
 
 
 def anim_uppercut():
-    """Near fist swings up from behind; body twists up into it."""
+    """Near fist swings forward and up; the body rises into it."""
     B = {
-        "hip": {"translate": keyed([(0, (0, -18)), (0.3, (0, -90)), (0.45, (0, 30)), (0.9, (0, -18))], "xy")},
-        "torso": {"rotate": keyed([(0, -1.5), (0.3, -14), (0.45, 12), (0.9, -1.5)])},
-        "head": {"rotate": keyed([(0, 0), (0.3, -8), (0.45, 12), (0.9, 0)])},
+        "hip": {"translate": keyed([(0, (0, -12)), (0.3, (0, -80)), (0.45, (0, 30)), (0.9, (0, -12))], "xy")},
+        "chest": {"rotate": keyed([(0, 0), (0.3, -10), (0.45, 10), (0.9, 0)])},
+        "head": {"rotate": keyed([(0, 0), (0.3, -6), (0.45, 10), (0.9, 0)])},
         "jaw": {"rotate": keyed([(0, 0), (0.42, 0), (0.5, -18), (0.9, 0)])},
-        "upper_arm_f": {"rotate": keyed([(0, 3), (0.3, -45), (0.45, 165), (0.62, 150), (0.9, 3)])},
-        "forearm_f": {"rotate": keyed([(0, 5), (0.3, 40), (0.45, 25), (0.9, 5)])},
-        "fist_f": {"rotate": keyed([(0, 0), (0.3, 30), (0.45, -10), (0.9, 0)])},
-        "upper_arm_b": {"rotate": keyed([(0, 3), (0.3, 25), (0.45, -20), (0.9, 3)])},
+        "upper_arm_f": {"rotate": keyed([(0, 0), (0.3, -30), (0.45, 160), (0.62, 150), (0.9, 0)])},
+        "forearm_f": {"rotate": keyed([(0, 0), (0.3, 25), (0.45, 20), (0.9, 0)])},
+        "shoulder_f": {"rotate": keyed([(0, 0), (0.3, -8), (0.45, 20), (0.9, 0)])},
+        "upper_arm_b": {"rotate": keyed([(0, 0), (0.3, 15), (0.45, -15), (0.9, 0)])},
     }
     return {"bones": B}
 
 
 def anim_roar():
-    """Showcase for the jaw: head tips back, mouth gapes, body puffs up."""
+    """Showcase for the jaw: arms flung out, head tips back, mouth gapes."""
     B = {
-        "hip": {"translate": keyed([(0, (0, -18)), (0.25, (0, -50)), (0.45, (0, 15)), (1.0, (0, 10)), (1.3, (0, -18))], "xy")},
-        "torso": {"rotate": keyed([(0, -1.5), (0.25, -10), (0.45, 9), (1.0, 7), (1.3, -1.5)]),
+        "hip": {"translate": keyed([(0, (0, -12)), (0.25, (0, -45)), (0.45, (0, 15)), (1.0, (0, 10)), (1.3, (0, -12))], "xy")},
+        "chest": {"rotate": keyed([(0, 0), (0.25, -7), (0.45, 6), (1.0, 5), (1.3, 0)]),
                   "scale": keyed([(0, (1, 1)), (0.45, (1.05, 1.06)), (1.0, (1.04, 1.05)), (1.3, (1, 1))], "xy")},
-        "head": {"rotate": keyed([(0, 0), (0.25, -10), (0.45, 22), (1.0, 18), (1.3, 0)])},
+        "head": {"rotate": keyed([(0, 0), (0.25, -8), (0.45, 14), (1.0, 12), (1.3, 0)])},
         "jaw": {"rotate": rotate_tl(
-            [(round(t, 3), v) for t, v in [(0, 0), (0.25, 0)]] +
-            [(round(0.45 + i * 0.05, 3), -38 + 4 * math.sin(i * 1.7)) for i in range(11)] +
-            [(1.3, 0)])},
+            [(0, 0), (0.25, 0)] + [(round(0.45 + i * 0.05, 3), -34 + 4 * math.sin(i * 1.7)) for i in range(11)] + [(1.3, 0)])},
     }
-    # Arms pulled back and slightly out, chest pushed forward.
-    for side, d in (("f", 1), ("b", -1)):
-        B[f"upper_arm_{side}"] = {"rotate": keyed([(0, 3), (0.25, 12), (0.45, -32 + 4 * d), (1.0, -28 + 4 * d), (1.3, 3)])}
-        B[f"forearm_{side}"] = {"rotate": keyed([(0, 5), (0.45, 28), (1.0, 24), (1.3, 5)])}
-        B[f"fist_{side}"] = {"rotate": keyed([(0, 0), (0.45, 15), (1.0, 12), (1.3, 0)])}
+    for side in ("f", "b"):
+        k = INWARD[side]
+        B[f"upper_arm_{side}"] = {"rotate": keyed([(0, 0), (0.25, k * 10), (0.45, -k * 24), (1.0, -k * 21), (1.3, 0)])}
+        B[f"forearm_{side}"] = {"rotate": keyed([(0, 0), (0.45, k * 18), (1.0, k * 15), (1.3, 0)])}
+        B[f"shoulder_{side}"] = {"rotate": keyed([(0, 0), (0.45, -k * 14), (1.0, -k * 12), (1.3, 0)])}
     return {"bones": B}
 
 
@@ -263,13 +303,7 @@ def anim_to_ball():
     """Crouch, hug the knees, dust burst, become the ball."""
     T_CROUCH, T_SWAP, T_END = 0.5, 0.62, 1.1
     B, S = {}, {}
-    pts = [(0, 0.0), (T_CROUCH, 1.0), (T_SWAP, 1.05)]
-    B["hip"] = {"translate": keyed([(t, crouch_pose(v)["hip"]) for t, v in pts], "xy")}
-    for bone in ("torso", "head"):
-        B[bone] = {"rotate": keyed([(t, crouch_pose(v)[bone]) for t, v in pts])}
-    for side in ("f", "b"):
-        for part in ("upper_arm", "forearm", "fist"):
-            B[f"{part}_{side}"] = {"rotate": keyed([(t, crouch_pose(v)[part]) for t, v in pts])}
+    pose_timelines([(0, 0.0), (T_CROUCH, 1.0), (T_SWAP, 1.05)], B)
     S.update(body_visible(T_SWAP, False))
     S["ball"] = {"attachment": attachment_keys([(0, None), (T_SWAP, "ball")])}
     B["ball"] = {"scale": keyed([(0, (0.7, 0.7)), (T_SWAP, (0.7, 0.7)), (T_SWAP + 0.1, (1.12, 0.9)),
@@ -298,13 +332,7 @@ def anim_from_ball():
     S.update({n: {"attachment": attachment_keys([(0, None), (T_SWAP, BODY_ATTACH[n])])} for n in BODY_SLOTS})
     S["ball"] = {"attachment": attachment_keys([(0, "ball"), (T_SWAP, None)])}
     B["ball"] = {"scale": keyed([(0, (1, 1)), (T_SWAP, (1.15, 0.85))], "xy")}
-    pts = [(0, 1.0), (T_SWAP, 1.0), (0.35, 0.9), (T_END, 0.0)]
-    B["hip"] = {"translate": keyed([(t, crouch_pose(v)["hip"]) for t, v in pts], "xy")}
-    for bone in ("torso", "head"):
-        B[bone] = {"rotate": keyed([(t, crouch_pose(v)[bone]) for t, v in pts])}
-    for side in ("f", "b"):
-        for part in ("upper_arm", "forearm", "fist"):
-            B[f"{part}_{side}"] = {"rotate": keyed([(t, crouch_pose(v)[part]) for t, v in pts])}
+    pose_timelines([(0, 1.0), (T_SWAP, 1.0), (0.35, 0.9), (T_END, 0.0)], B)
     B["jaw"] = {"rotate": keyed([(0, 0), (0.5, 0), (0.62, -14), (T_END, 0)])}
     dust_bones(0.0, B)
     dust_burst(0.0, S)
@@ -318,14 +346,17 @@ def main() -> None:
     anims = {"idle": anim_idle(), "walk": anim_walk(), "slam": anim_slam(), "uppercut": anim_uppercut(),
              "roar": anim_roar(), "to_ball": anim_to_ball(), "ball_roll": anim_ball_roll(),
              "from_ball": anim_from_ball()}
-    height = round(HEAD_TOP_Y + 80)
+    height = round(TOP_Y + 120)
     data = rig.skeleton_json("golem", anims, constraints,
-                             bounds=(-900 * WORLD_SCALE, -10, 1800 * WORLD_SCALE, height * WORLD_SCALE))
+                             bounds=(-1100 * WORLD_SCALE, -10, 2200 * WORLD_SCALE, height * WORLD_SCALE))
     OUT_JSON.write_text(json.dumps(data, indent=1))
     (ART / "preview").mkdir(exist_ok=True)
-    rig.preview(ART / "preview/setup_pose.png", size=(2000, height + 160))
+    rig.preview(ART / "preview/setup_pose.png", size=(2400, height + 200))
+    for side in ("f", "b"):
+        x, y, r = rig.world(f"fist_{side}")
+        print(f"fist_{side} wrist at ({x:.0f}, {y:.0f}); fist bottom ~ {y - (476 - 95) * FIST_SCALE * math.cos(math.radians(r - DOWN)):.0f}")
     print(f"wrote {OUT_JSON.relative_to(ROOT)}: {len(data['bones'])} bones, {len(data['slots'])} slots, "
-          f"animations={list(anims)}, height={height}")
+          f"animations={list(anims)}, height={height} (x{WORLD_SCALE} in Spine)")
 
 
 if __name__ == "__main__":
