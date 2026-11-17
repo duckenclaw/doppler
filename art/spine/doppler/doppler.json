@@ -59,7 +59,7 @@
    "parent": "torso",
    "length": 272.8,
    "x": 284.0,
-   "y": -96.0,
+   "y": 126.0,
    "rotation": -180.0
   },
   {
@@ -78,7 +78,7 @@
    "name": "thigh_f",
    "parent": "hip",
    "length": 333.01,
-   "x": 66.0,
+   "x": -66.0,
    "rotation": -90.0
   },
   {
@@ -90,7 +90,7 @@
   {
    "name": "foot_target_f",
    "parent": "root",
-   "x": 66.0,
+   "x": -66.0,
    "y": 120.0,
    "color": "ff3f00ff"
   },
@@ -104,7 +104,7 @@
    "parent": "torso",
    "length": 272.8,
    "x": 284.0,
-   "y": 126.0,
+   "y": -96.0,
    "rotation": -180.0
   },
   {
@@ -123,7 +123,7 @@
    "name": "thigh_b",
    "parent": "hip",
    "length": 333.01,
-   "x": -66.0,
+   "x": 66.0,
    "rotation": -90.0
   },
   {
@@ -135,7 +135,7 @@
   {
    "name": "foot_target_b",
    "parent": "root",
-   "x": -66.0,
+   "x": 66.0,
    "y": 120.0,
    "color": "ff3f00ff"
   },
