@@ -5,7 +5,7 @@
   "x": -260,
   "y": -10,
   "width": 620,
-  "height": 1769,
+  "height": 1731,
   "images": "./images/",
   "audio": ""
  },
@@ -22,7 +22,7 @@
    "name": "torso",
    "parent": "hip",
    "length": 326.0,
-   "y": 78.0,
+   "y": 40.0,
    "rotation": 90.0
   },
   {
@@ -58,8 +58,8 @@
    "name": "upper_arm_f",
    "parent": "torso",
    "length": 272.8,
-   "x": 280.0,
-   "y": -4.0,
+   "x": 284.0,
+   "y": -96.0,
    "rotation": -180.0
   },
   {
@@ -78,6 +78,7 @@
    "name": "thigh_f",
    "parent": "hip",
    "length": 333.01,
+   "x": 66.0,
    "rotation": -90.0
   },
   {
@@ -89,6 +90,7 @@
   {
    "name": "foot_target_f",
    "parent": "root",
+   "x": 66.0,
    "y": 120.0,
    "color": "ff3f00ff"
   },
@@ -101,8 +103,8 @@
    "name": "upper_arm_b",
    "parent": "torso",
    "length": 272.8,
-   "x": 280.0,
-   "y": 11.6,
+   "x": 284.0,
+   "y": 126.0,
    "rotation": -180.0
   },
   {
@@ -121,7 +123,7 @@
    "name": "thigh_b",
    "parent": "hip",
    "length": 333.01,
-   "x": -26.0,
+   "x": -66.0,
    "rotation": -90.0
   },
   {
@@ -133,7 +135,7 @@
   {
    "name": "foot_target_b",
    "parent": "root",
-   "x": -26.0,
+   "x": -66.0,
    "y": 120.0,
    "color": "ff3f00ff"
   },
@@ -353,7 +355,7 @@
     "pelvis": {
      "pelvis": {
       "x": 0.0,
-      "y": 21.0,
+      "y": -21.0,
       "rotation": -0.0,
       "width": 248,
       "height": 182
