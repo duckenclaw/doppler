@@ -252,3 +252,13 @@ Rebuild a character with `tools/spine/build.sh <doppler|golem>` (or `all`). Open
 | Parts | head, body, tail, scarf, upper wing, wing tip, thigh, shin, foot, plus projectile sprites `feather` (Shot) and `bomb` (Grenade seed pod) |
 | Skeleton | 19 bones, 15 slots; leg IK (backward-bending); a `held` slot on the near wing tip shows the bomb / feather until release |
 | Animations | `idle` (melancholy droop), `walk` (quick steps, head bob), `jump`, `double_jump` (wing beat), `fall`, `land`, `shot` (feather flick), `throw` (overhand seed-bomb lob), `flight` (pitched forward, wing beats, scarf streaming), `dash` |
+
+### X rig (`art/spine/x/`)
+
+| Item | Detail |
+|---|---|
+| Look | Same storybook style: a lean, wiry brick-red imp brawler with a scowling sharp-toothed grin, glowing ember eyes, a crown of swept-back black horn spikes, bandaged fists, ragged charcoal trousers, clawed feet and a tattered maroon cape; messy white outline |
+| Body plan | Head, torso, waist, arms, legs with forward-bending IK; the cape hangs from the back of the neck; about Doppler's height |
+| Parts | head, torso, pelvis (trimmed to the waist so the trouser legs swing freely), cape, upper arm, forearm, fist, thigh, shin, foot, plus effect sprites `mist` (crimson cloud with glowing eyes) and `flame` (fire ring) |
+| Skeleton | 21 bones, 18 slots; leg IK; `aura` slot (flame ring behind the body) and `mist` slot |
+| Animations | `idle` (restless bounce, fists up), `walk`, `jump`, `fall`, `float` (cape flares like a glider), `land`, `strike` (lunging punch), `stomp` (hop + drive down), `headspike` (springs up horns-first), `rage` (power-up: fire ring flares, body flushes red, cape blazes up), `to_mist` / `mist_loop` / `from_mist` (body fades into the mist cloud and back) |

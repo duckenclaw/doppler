@@ -1,0 +1,122 @@
+{
+  "head": {
+    "width": 522,
+    "height": 509,
+    "sheet_bbox": [
+      66,
+      31,
+      287,
+      246
+    ]
+  },
+  "torso": {
+    "width": 425,
+    "height": 489,
+    "sheet_bbox": [
+      399,
+      40,
+      576,
+      246
+    ]
+  },
+  "pelvis": {
+    "width": 467,
+    "height": 441,
+    "sheet_bbox": [
+      686,
+      56,
+      882,
+      240
+    ]
+  },
+  "cape": {
+    "width": 472,
+    "height": 608,
+    "sheet_bbox": [
+      968,
+      22,
+      1166,
+      282
+    ]
+  },
+  "upper_arm": {
+    "width": 181,
+    "height": 419,
+    "sheet_bbox": [
+      142,
+      282,
+      208,
+      456
+    ]
+  },
+  "forearm": {
+    "width": 214,
+    "height": 403,
+    "sheet_bbox": [
+      418,
+      288,
+      499,
+      455
+    ]
+  },
+  "fist": {
+    "width": 425,
+    "height": 276,
+    "sheet_bbox": [
+      670,
+      310,
+      847,
+      419
+    ]
+  },
+  "thigh": {
+    "width": 236,
+    "height": 375,
+    "sheet_bbox": [
+      1010,
+      289,
+      1101,
+      443
+    ]
+  },
+  "shin": {
+    "width": 183,
+    "height": 478,
+    "sheet_bbox": [
+      145,
+      487,
+      212,
+      688
+    ]
+  },
+  "foot": {
+    "width": 384,
+    "height": 318,
+    "sheet_bbox": [
+      376,
+      539,
+      534,
+      667
+    ]
+  },
+  "mist": {
+    "width": 615,
+    "height": 544,
+    "sheet_bbox": [
+      613,
+      470,
+      876,
+      701
+    ]
+  },
+  "flame": {
+    "width": 441,
+    "height": 582,
+    "sheet_bbox": [
+      963,
+      457,
+      1147,
+      705
+    ]
+  }
+}
