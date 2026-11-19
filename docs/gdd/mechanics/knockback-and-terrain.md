@@ -2,6 +2,7 @@
 id: knockback-and-terrain
 name: Knockback, Launch & Terrain Impact
 type: mechanic
+tags: [gdd/mechanic]
 category: combat
 params:
   launch_speed: 260       # knockback above this puts an enemy in Launched

@@ -1,0 +1,19 @@
+{
+  "items": [
+    { "type": "file", "path": "docs/gdd/_meta/home.md", "title": "Home" },
+    { "type": "file", "path": "docs/GDD.md", "title": "GDD hub" },
+    { "type": "file", "path": "docs/gdd/decisions.md", "title": "Decisions & open questions" },
+    { "type": "file", "path": "docs/gdd/_meta/forms-map.canvas", "title": "Forms map" },
+    {
+      "type": "group",
+      "title": "Views",
+      "items": [
+        { "type": "file", "path": "docs/gdd/_meta/characters.base" },
+        { "type": "file", "path": "docs/gdd/_meta/enemies.base" },
+        { "type": "file", "path": "docs/gdd/_meta/obstacles.base" },
+        { "type": "file", "path": "docs/gdd/_meta/mechanics.base" },
+        { "type": "file", "path": "docs/gdd/_meta/all-gdd.base" }
+      ]
+    }
+  ]
+}

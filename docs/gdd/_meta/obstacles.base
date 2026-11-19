@@ -1,0 +1,14 @@
+filters:
+  and:
+    - file.inFolder("docs/gdd/obstacles")
+    - type == "obstacle"
+views:
+  - type: table
+    name: Obstacles
+    order:
+      - file.name
+      - category
+      - physics_layer
+      - passable_by
+      - script
+      - status

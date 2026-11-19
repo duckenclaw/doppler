@@ -2,6 +2,7 @@
 id: brute
 name: Brute
 type: enemy
+tags: [gdd/enemy]
 role: heavy
 color: "#8C3373"
 size: [38, 40]

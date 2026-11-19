@@ -1,0 +1,16 @@
+{
+  "types": {
+    "aliases": "aliases",
+    "tags": "tags",
+    "updated": "date",
+    "status": "text",
+    "type": "text",
+    "id": "text",
+    "name": "text",
+    "form_key": "number",
+    "code": "multitext",
+    "interactions": "multitext",
+    "passable_by": "multitext",
+    "blocks": "multitext"
+  }
+}

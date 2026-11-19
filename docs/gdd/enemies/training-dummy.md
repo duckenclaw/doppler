@@ -2,6 +2,7 @@
 id: dummy
 name: Training Dummy
 type: enemy
+tags: [gdd/enemy]
 role: test-target
 color: "#BFB38C"
 size: [24, 36]

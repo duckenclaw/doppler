@@ -2,6 +2,7 @@
 id: mist-gate
 name: Mist Gate
 type: obstacle
+tags: [gdd/obstacle]
 category: form-gate
 color: "#8C73E6"          # translucent, pulsing
 size: configurable

@@ -1,5 +1,6 @@
 ---
 type: index
+tags: [gdd/index]
 category: obstacles
 updated: 2026-11-19
 ---
@@ -27,3 +28,6 @@ NPCs (the four people) are interactables rather than obstacles; see [Knowing](..
 | mist | 8 | Mist Gate |
 | breakable | 9 | Breakable Block |
 | npc | 10 | NPCs |
+
+<!-- Live, sortable view in Obsidian (Bases); GitHub shows the table above. -->
+![Obstacles (Obsidian Bases)](../_meta/obstacles.base)

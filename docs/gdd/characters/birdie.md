@@ -2,6 +2,8 @@
 id: birdie
 name: Birdie
 type: character
+tags: [gdd/character]
+aliases: [Melancholic]
 role: playable-form
 temperament: Melancholic
 essence: Thoughtful, distant, precise

@@ -1,5 +1,6 @@
 ---
 type: index
+tags: [gdd/index]
 category: characters
 updated: 2026-11-19
 ---
@@ -32,3 +33,6 @@ Every form runs on the same player state machine; each character file maps these
 
 ## Character files
 Each file's frontmatter holds the form's key, colour, size, movement numbers and moves; numbers mirror the `.tres` / ability scripts (named in `data:`), which stay the source of truth if they disagree.
+
+<!-- Live, sortable view in Obsidian (Bases); GitHub shows the table above. -->
+![Characters (Obsidian Bases)](../_meta/characters.base)
