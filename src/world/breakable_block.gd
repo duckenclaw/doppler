@@ -12,7 +12,7 @@ func _init() -> void:
 
 
 func _configure_layers() -> void:
-	collision_layer = 1 << 8
+	collision_layer = Combat.L_BREAKABLE
 	collision_mask = 0
 
 

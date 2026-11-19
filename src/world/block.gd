@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _configure_layers() -> void:
-	collision_layer = 1
+	collision_layer = Combat.L_TERRAIN
 	collision_mask = 0
 
 

@@ -2,6 +2,7 @@
 id: breakable-block
 name: Breakable Block
 type: obstacle
+tags: [gdd/obstacle]
 category: destructible
 color: "#99734D"
 size: configurable        # default 64 x 16, set per instance

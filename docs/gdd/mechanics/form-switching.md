@@ -2,6 +2,7 @@
 id: form-switching
 name: Form Switching
 type: mechanic
+tags: [gdd/mechanic]
 category: core
 params:
   switch_cooldown: 0.15   # seconds

@@ -2,6 +2,7 @@
 id: spitter
 name: Spitter
 type: enemy
+tags: [gdd/enemy]
 role: ranged
 color: "#E69933"
 size: [20, 26]

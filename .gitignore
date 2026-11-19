@@ -5,3 +5,14 @@ _ci/
 
 # IDE
 .idea/
+
+# Obsidian (vault = repo root). Shared config is committed; per-user state
+# and third-party plugin code are not: run tools/obsidian/install_plugins.sh
+# to fetch the plugins listed in .obsidian/community-plugins.json.
+.obsidian/workspace*.json
+.obsidian/cache
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/styles.css
+.obsidian/plugins/*/manifest.json
+.obsidian/plugins/obsidian-git/data.json
+.trash/

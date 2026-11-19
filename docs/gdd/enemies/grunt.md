@@ -2,6 +2,7 @@
 id: grunt
 name: Grunt
 type: enemy
+tags: [gdd/enemy]
 role: melee-walker
 color: "#D94747"
 size: [22, 22]
