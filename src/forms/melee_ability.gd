@@ -16,6 +16,8 @@ var lunge := 0.0               ## forward velocity during the active frames
 var aim_dir := Vector2.RIGHT   ## this swing's 4-way direction
 var _swung := false
 
+const AIR_SWING_GRAVITY := 0.3
+
 
 func _start() -> void:
 	_swung = false
@@ -26,7 +28,8 @@ func _start() -> void:
 
 func _update(delta: float) -> bool:
 	player.velocity.x = move_toward(player.velocity.x, 0.0, 2400.0 * delta)
-	player.apply_gravity(delta)
+	# Mid-air swings hang until the hit comes out (air combos).
+	player.apply_gravity(delta, AIR_SWING_GRAVITY if t < windup + active and not player.is_on_floor() else 1.0)
 	if t >= windup and t < windup + active:
 		if not _swung:
 			_swung = true

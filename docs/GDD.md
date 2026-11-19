@@ -1,6 +1,6 @@
 # Doppler — Game Design Document
 
-*Working draft · v0.1 · 2026-11-07*
+*Working draft · v0.2 · 2026-11-19*
 
 ---
 
@@ -61,7 +61,7 @@ Each person gets a short relationship arc (meet → conversations/favours → a 
 | Evasion move | L |
 | Turn into known character | 1 / 2 / 3 / 4 |
 
-**Attack aim is 4-way.** Attacks go strictly right, left, up or down, never diagonally. A held left/right wins (the way you're moving), so Right + Up attacks straight right. Up (W) or Down (S) on its own aims up or down; no direction attacks the way you face. Every form can attack in all four directions. Exceptions: Flight, Dash and Bash steer freely in 8 directions because they are movement, and Uppercut and Stomp keep their fixed shapes.
+**Attack aim is 4-way.** Attacks go strictly right, left, up or down, never diagonally. A held left/right wins (the way you're moving), so Right + Up attacks straight right. Up (W) or Down (S) on its own aims up or down; no direction attacks the way you face. Every form can attack in all four directions. Exceptions: Flight, Dash, Bash and Golem's Throw use a free 8-direction aim; Golem's Slam always hits in front and only uses the held direction (8-way) for where it sends the target; Stomp keeps its fixed shape.
 | Return to Doppler | press the **active** form's number again |
 
 All bindings are rebindable and persisted through the Settings Kit.
@@ -85,8 +85,8 @@ The most basic movement in the game, and the fastest walker.
 
 ### 5.2 Golem (Phlegmatic)
 - **Movement:** can't jump; very slow, heavy steps that shake the screen. Falling onto anyone deals damage and throws them away (crush landing).
-- **Primary: Slam.** Slow slam that throws opponents away. Extra damage if the opponent then hits terrain.
-- **Secondary: Uppercut.** Slow upward slam that launches opponents into the air.
+- **Primary: Slam.** Slow slam that throws opponents away. Extra damage if the opponent then hits terrain. The hit **always lands in front of Golem**; the held direction (8-way) only sets the **force direction** applied to whatever it hits: none or Left/Right sends it away (with a little lift), Up launches it straight up, Down spikes it into the ground, diagonals send it at an angle.
+- **Secondary: Throw.** Near an enemy, movable object, trap or projectile: hold to slow time and aim on the **same 8-direction wheel as Froggy's Bash**; release to hurl the target that way. Unlike Bash, only the target moves; Golem stays put. Thrown enemies get ×2 terrain damage. (Replaces the old Uppercut.)
 - **Special: Rolling Boulder.** Turns into a ball. Left/right add force; very high max speed. Damages everyone below; above speed **X** it damages anyone it touches.
 - **Evasion: Stoneskin.** Parry window. A strike landing in it is reflected back at the attacker.
 
@@ -95,7 +95,8 @@ The most basic movement in the game, and the fastest walker.
 - **Primary: Shot.** Fast projectile.
 - **Secondary: Grenade.** A ball that rolls and bounces, exploding after 3 s.
 - **Special: Flight.** Fast free movement in any direction that damages enemies on contact. Hitting terrain damages and stuns Birdie.
-- **Evasion: Dash.** 1 s recharge, and only available again after landing.
+- **Evasion: Dash.** 1 s recharge, and only available again after landing. Enemies Birdie dashes through take light damage and are **popped into the air** (a juggle starter, see 6.5); enemies already airborne get the juggle lift.
+- Projectiles fly purely along their aim: Shot and Grenade never inherit Birdie's momentum, so a shot or toss while moving still goes straight right/left/up/down.
 
 ### 5.4 X (Choleric)
 - **Movement:** normal jump. **Float:** hold jump while falling to slow the descent. **Headspike:** hitting something overhead while rising damages enemies and breaks blocks.
@@ -105,10 +106,10 @@ The most basic movement in the game, and the fastest walker.
 - **Evasion: Mist Form.** Invincible mist. Can't attack; passes through mist gates.
 
 ### 5.5 Froggy (Sanguine)
-- **Movement:** **can't walk.** Moves only by jumping, but jumps very high, has strong air control, and gravity halves near the top of the jump. **Wall Grab.**
-- **Primary: Grapple.** Fires a line (4-way aim). An enemy or movable object it catches is pinned in place where it was caught, not pulled in. Press a direction (A/D/W/S) to throw it that way; after 2.5 s, or if Froggy drifts too far, it's let go unthrown. If the line hits a surface, it pulls Froggy there and wall-grabs.
+- **Movement:** **can't walk.** Moves only by jumping, but jumps very high, has strong air control, and gravity halves near the top of the jump. **Wall & Ceiling Grab:** sticks to walls and to ceilings she jumps or grapples into. On a ceiling she hangs upside down; jump kicks off downward (toward a held Left/Right), Down drops.
+- **Primary: Grapple.** Fires a line (4-way aim) with a generous catch radius around the hook, so it doesn't need a pixel-perfect line. An enemy, movable object or **one of Froggy's own Traps** it catches is pinned in place where it was caught, not pulled in. Press a direction (A/D/W/S) to throw it that way; after 2.5 s, or if Froggy drifts too far, it's let go unthrown. A Trap sitting at Froggy's position is caught instantly, so *Trap → Grapple → direction* throws a bomb. If the line hits a wall or ceiling, it pulls Froggy there and she clings to it.
 - **Secondary: Slime Spit.** Makes enemies **Sticky**. Sticky spreads to enemies they touch and locks them together. Sticky enemies take extra terrain damage.
-- **Special: Trap.** Leaves a floating ball that explodes near enemies and throws them away.
+- **Special: Trap.** Leaves a ball **at Froggy's position** that floats in place (gently bobbing) and explodes near enemies, throwing them away. Max 3; placing a 4th detonates the oldest. It has a wide trigger radius. Grapple, Bash and Golem's Throw can **throw** a trap: it flies straight, explodes on the first enemy or wall it reaches, and if it reaches neither it stops and floats there again. A trap held by the Grapple doesn't go off.
 - **Evasion: Bash.** Near an enemy, projectile or special object: hold to slow time and aim; release to launch Froggy one way and the target the other.
 
 ---
@@ -128,6 +129,7 @@ Every damageable entity uses the shared `Health` component. Hits carry a `Damage
 | Status | Effect |
 |---|---|
 | Stunned | No AI control |
+| Juggled | Lifted by a directional hit while airborne; half gravity; each further airborne hit lifts higher; resets on landing |
 | Launched | Ballistic flight; terrain impact damage |
 | Sticky | Spreads on contact; links enemies with a spring; ×1.5 terrain damage |
 | Disguise-ignored | Enemies of the copied type don't aggro |
@@ -137,6 +139,14 @@ Every damageable entity uses the shared `Health` component. Hits carry a `Damage
 - **Form switching cancels moves**, so every move can link into any other form's move.
 - **Terrain and statuses are combo glue.** Slam an enemy into a wall, grapple it back, bash it into a sticky group, then rolling-boulder through all of them.
 - A **combo counter** rewards hits landed without a 1.5 s gap.
+
+### 6.5 Juggling
+Air combos in the spirit of Devil May Cry: enemies can be kept in the air for long strings of hits.
+- **Directional attacks lift airborne enemies.** Damaging directional hits (Strike, Slam, Shot, Flight contact, Birdie's Dash) carry a *lift*. It only applies to an enemy that is **already in the air**: its fall is cancelled and it is sent upward. An enemy standing on the ground just takes the hit's normal knockback. Getting it airborne is the job of launchers: Slam, Throw, explosions, Birdie's Dash and up-aimed attacks.
+- **Each airborne hit lifts higher.** Every hit that lands before the enemy touches the ground adds a bit more lift (up to 8 steps), so the downward momentum keeps getting reset and the combo can continue. A "juggle N" counter pops over the enemy from the 2nd airborne hit.
+- **Juggled enemies stay in reach.** Sideways knockback is damped on an airborne lift hit (launchers like Slam and throws are exempt), and juggled enemies fall at half gravity until they land.
+- Landing resets the enemy's juggle count. Heavier enemies (high poise, e.g. Brute) get less lift.
+- **The player hangs too.** Starting a damaging move in the air cancels the player's fall, and melee swings fall slowly until the hit comes out. Moves **aimed up** also push the player upward so they can follow a launched enemy. This works for up to 6 moves per airtime (reset on touching ground or clinging to a wall/ceiling), so it can't be used to hover forever. Movement moves that set their own velocity (Flight, Stomp, Rolling Boulder, Dash, Bash) are not affected.
 
 ---
 
@@ -173,7 +183,7 @@ All enemies use colour-flash on hit, i-frame blink, telegraph flash before attac
 
 - **Breakable blocks:** broken by Headspike, Slam, Boulder and explosions.
 - **Mist gates:** solid unless Doppler is in Mist Form.
-- **Movable crates:** grapple, bash and explosion targets; damage enemies when thrown.
+- **Movable crates:** grapple, bash, throw and explosion targets; damage enemies when thrown.
 - **NPCs:** the four people; interacting builds "knowing".
 
 ---
@@ -240,7 +250,7 @@ Rebuild a character with `tools/spine/build.sh <doppler|golem>` (or `all`). Open
 | Body plan | Blocky head sunk low into the chest (no neck) with a hinged jaw, two huge mossy boulder shoulder pads, chest + belly + small pelvis, long segmented arms that bow outward with giant fists planted on the ground, short thin splayed legs; about 1.4× Doppler's height and 5× his width (root scale 1.5) |
 | Parts | head, jaw, chest, belly, pelvis, shoulder, upper arm, forearm, fist, thigh, shin, foot, ball, dust (no outline, with flying leaves) |
 | Skeleton | 27 bones, 24 slots; leg IK; arms hang from the shoulder pads; hidden `ball` slot and four `dust` puffs for the transform |
-| Animations | `idle` (breathing, jaw grumble), `walk` (heavy waddle, fists swing), `slam` (fists overhead, smash), `uppercut`, `roar` (jaw gape), `to_ball` (crouch and hug the knees, dust burst, swap to the ball), `ball_roll` (loop), `from_ball` |
+| Animations | `idle` (breathing, jaw grumble), `walk` (heavy waddle, fists swing), `slam` (fists overhead, smash), `uppercut` (left over from the old secondary; a `throw` animation for the new Throw move is still to do), `roar` (jaw gape), `to_ball` (crouch and hug the knees, dust burst, swap to the ball), `ball_roll` (loop), `from_ball` |
 | History | v1 (plain dark stone, boulder torso) takes are kept in `source/takes/v1/` |
 
 ### Birdie rig (`art/spine/birdie/`)

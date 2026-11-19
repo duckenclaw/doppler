@@ -5,6 +5,7 @@ func enter() -> void:
 	var p: DopplerPlayer = player
 	p.air_jumps_left = p.form.air_jumps
 	p.coyote = p.form.coyote_time
+	p.air_moves = 0
 
 
 func update(delta: float) -> String:
