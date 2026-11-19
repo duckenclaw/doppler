@@ -12,6 +12,7 @@ var gravity_scale := 0.0
 var lifetime := 2.0
 var knockback := 120.0
 var sticky := 0.0
+var lift := 0.0                ## juggle lift given on hit
 var color := Color.WHITE
 var size := Vector2(6, 6)
 var hitstop := 0.02
@@ -70,6 +71,7 @@ func _on_body_entered(body: Node) -> void:
 		var info := DamageInfo.make(damage, velocity.normalized() * knockback, source, hitstop, 0.05)
 		info.team = team
 		info.sticky = sticky
+		info.lift = lift
 		info.stun = 0.1
 		var r := Combat.deal(body, info)
 		if r == Combat.Result.PARRIED:

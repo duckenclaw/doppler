@@ -24,6 +24,7 @@ const GRAVITY := 1500.0
 const INPUT_BUFFER := 0.12          ## real seconds a press is remembered
 const SWITCH_COOLDOWN := 0.15
 const HURT_IFRAMES := 0.8
+const AIR_MOVES_MAX := 6             ## air moves per airtime that cancel the fall
 
 @export var max_health := 100.0
 @export var start_known: Array[StringName] = []
@@ -52,6 +53,8 @@ var disguise_id: StringName = &""
 var pending_state := ""              ## an ability can request the next state
 var spawn_point := Vector2.ZERO
 var facing_locked := false
+var grab_ceiling := false            ## next WallGrabState clings to the ceiling
+var air_moves := 0                   ## damaging moves started since last touching ground/wall
 
 var visual: Node2D                   ## feet pivot (squash/stretch)
 var spin: Node2D                     ## body-center pivot (rotation)
@@ -218,6 +221,18 @@ func on_landed(fall_speed: float) -> void:
 		if fall_speed >= form.crush_min_speed:
 			crush_landing(fall_speed)
 	dash_ready = true
+	air_moves = 0
+
+
+## A damaging move started in the air: cancel the fall (juggle-style hang) and,
+## for up-aimed moves, push upward. Limited per airtime so it can't hover forever.
+func air_move(up_speed: float = 0.0) -> void:
+	if is_on_floor() or air_moves >= AIR_MOVES_MAX:
+		return
+	air_moves += 1
+	velocity.y = minf(velocity.y, 0.0)
+	if up_speed > 0.0:
+		velocity.y = minf(velocity.y, -up_speed)
 
 
 ## Golem lands hard: AoE around the feet, damage scales with fall speed.

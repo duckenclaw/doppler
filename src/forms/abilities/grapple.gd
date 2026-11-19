@@ -1,8 +1,10 @@
 extends Ability
 ## Froggy · Primary · Grapple: fire a line, aimed 4-way. Catching an enemy or
 ## movable object pins it where it was caught (no pulling); press a direction
-## (A/D/W/S) to throw it that way. Hitting a surface pulls Froggy to it and
-## wall-grabs.
+## (A/D/W/S) to throw it that way. Froggy's own Traps can be caught and thrown
+## the same way. The hook has a generous catch radius (HOOK_RADIUS) so it
+## doesn't need a pixel-perfect line. Hitting a surface pulls Froggy to it and
+## clings (walls and ceilings).
 
 const HOOK_SPEED := 1500.0
 const RANGE := 300.0
@@ -10,6 +12,8 @@ const PULL_SPEED := 900.0
 const HOLD_TIME := 2.5           ## let go (no throw) after this long
 const LEASH := RANGE * 1.4       ## let go if Froggy ends up this far away
 const THROW_SPEED := 760.0
+const HOOK_RADIUS := 14.0        ## catch radius around the hook tip
+const SWEEP_STEP := 8.0          ## spacing of catch checks along the hook's path
 
 enum P { SHOOT, HOLD, PULL, RETRACT }
 
@@ -26,6 +30,7 @@ var _line: Line2D
 func _configure() -> void:
 	display_name = "Grapple"
 	cooldown = 0.3
+	up_boost = 0.0
 
 
 func _start() -> void:
@@ -55,24 +60,25 @@ func _update(delta: float) -> bool:
 			player.move_and_slide()
 			var from := _hook
 			_hook += _dir * HOOK_SPEED * delta
-			var hit_ := Combat.ray(player, from, _hook, Combat.SOLID | Combat.L_ENEMY | Combat.L_MOVABLE, [player.get_rid()])
-			if not hit_.is_empty():
-				_hook = hit_.position
-				var col: Object = hit_.collider
-				if col is Enemy or col is RigidBody2D:
-					_target = col as Node2D
-					has_hit = true
-					player.break_disguise()
-					Juice.hitstop(0.05)
-					Juice.burst(player, _hook, Color(1, 0.6, 0.7), 8, 120.0, 3.0)
-					_pin = _target_center()
-					_place_target(_pin)
-					Juice.flash(_target_visual(), 0.08)
-					_set_phase(P.HOLD)
-				else:
-					_anchor_normal = hit_.normal
-					Juice.burst(player, _hook, Color(0.9, 0.9, 0.9), 6, 100.0, 3.0, 0.25, 60.0, _anchor_normal)
-					_set_phase(P.PULL)
+			var wall := Combat.ray(player, from, _hook, Combat.SOLID, [player.get_rid()])
+			var seg_end: Vector2 = wall.position if not wall.is_empty() else _hook
+			var caught := _sweep_catch(from, seg_end)
+			if caught:
+				_target = caught
+				_hook = _target_center()
+				has_hit = true
+				player.break_disguise()
+				Juice.hitstop(0.05)
+				Juice.burst(player, _hook, Color(1, 0.6, 0.7), 8, 120.0, 3.0)
+				_pin = _target_center()
+				_place_target(_pin)
+				Juice.flash(_target_visual(), 0.08)
+				_set_phase(P.HOLD)
+			elif not wall.is_empty():
+				_hook = wall.position
+				_anchor_normal = wall.normal
+				Juice.burst(player, _hook, Color(0.9, 0.9, 0.9), 6, 100.0, 3.0, 0.25, 60.0, _anchor_normal)
+				_set_phase(P.PULL)
 			elif _hook.distance_to(center()) > RANGE:
 				_set_phase(P.RETRACT)
 		P.HOLD:
@@ -97,6 +103,9 @@ func _update(delta: float) -> bool:
 			if to.length() < 14.0 or player.is_on_wall() or player.is_on_ceiling() or _phase_t > 0.6:
 				if player.is_on_wall() or absf(_anchor_normal.x) > 0.7:
 					player.pending_state = "WallGrabState"
+				elif player.is_on_ceiling() or _anchor_normal.y > 0.7:
+					player.grab_ceiling = true
+					player.pending_state = "WallGrabState"
 				else:
 					player.velocity *= 0.4
 				return true
@@ -109,6 +118,23 @@ func _update(delta: float) -> bool:
 	if is_instance_valid(_line):
 		_line.points = PackedVector2Array([center(), _hook])
 	return false
+
+
+## First enemy, movable object or trap within HOOK_RADIUS of the segment.
+func _sweep_catch(from: Vector2, to: Vector2) -> Node2D:
+	var steps := maxi(1, ceili(from.distance_to(to) / SWEEP_STEP))
+	var traps := player.get_tree().get_nodes_in_group("traps")
+	for i in steps + 1:
+		var pt := from.lerp(to, float(i) / steps)
+		for tr in traps:
+			if is_instance_valid(tr) and not tr.is_queued_for_deletion() and (tr as Node2D).global_position.distance_to(pt) < HOOK_RADIUS + Trap.SIZE * 0.5:
+				return tr as Node2D
+		for b in Combat.query_circle(player, pt, HOOK_RADIUS, Combat.L_ENEMY | Combat.L_MOVABLE):
+			if b is Enemy and not (b as Enemy).is_dead():
+				return b as Node2D
+			if b is RigidBody2D:
+				return b as Node2D
+	return null
 
 
 ## A fresh direction press this frame, strictly 4-way. Keys already held when
@@ -135,6 +161,8 @@ func _throw(d: Vector2) -> void:
 		info.terrain_bonus = 1.5
 		info.amount *= player.damage_mult
 		Combat.deal(_target, info)
+	elif _target is Trap:
+		(_target as Trap).launch(d * THROW_SPEED, player)
 	elif _target is RigidBody2D:
 		var rb := _target as RigidBody2D
 		rb.freeze = false
@@ -150,6 +178,8 @@ func _throw(d: Vector2) -> void:
 func _let_go() -> void:
 	if _target is Enemy:
 		(_target as Enemy).stun(0.3)
+	elif _target is Trap:
+		(_target as Trap).release()
 	elif _target is RigidBody2D:
 		(_target as RigidBody2D).freeze = false
 	_target = null
@@ -173,6 +203,8 @@ func _place_target(world_center: Vector2) -> void:
 		e.global_position = world_center + Vector2(0, e.data.size.y * 0.5)
 		e.velocity = Vector2.ZERO
 		e.stun(0.5)
+	elif _target is Trap:
+		(_target as Trap).pin(world_center)
 	elif _target is RigidBody2D:
 		var rb := _target as RigidBody2D
 		rb.freeze = true
@@ -180,12 +212,15 @@ func _place_target(world_center: Vector2) -> void:
 
 
 func _target_valid() -> bool:
-	return _target != null and is_instance_valid(_target) and not (_target.has_method("is_dead") and _target.is_dead())
+	return _target != null and is_instance_valid(_target) and not _target.is_queued_for_deletion() \
+			and not (_target.has_method("is_dead") and _target.is_dead())
 
 
 func _end() -> void:
 	if _target_valid() and _target is RigidBody2D:
 		(_target as RigidBody2D).freeze = false
+	elif _target_valid() and _target is Trap:
+		(_target as Trap).release()
 	_target = null
 	if is_instance_valid(_line):
 		_line.queue_free()

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/forms/form_data.gd" id="1"]
 [ext_resource type="Script" path="res://src/forms/abilities/slam.gd" id="2"]
-[ext_resource type="Script" path="res://src/forms/abilities/uppercut.gd" id="3"]
+[ext_resource type="Script" path="res://src/forms/abilities/throw.gd" id="3"]
 [ext_resource type="Script" path="res://src/forms/abilities/boulder.gd" id="4"]
 [ext_resource type="Script" path="res://src/forms/abilities/stoneskin.gd" id="5"]
 
@@ -30,4 +30,4 @@ primary = ExtResource("2")
 secondary = ExtResource("3")
 special = ExtResource("4")
 evasion = ExtResource("5")
-ability_names = PackedStringArray("Slam", "Uppercut", "Rolling Boulder", "Stoneskin")
+ability_names = PackedStringArray("Slam", "Throw", "Rolling Boulder", "Stoneskin")

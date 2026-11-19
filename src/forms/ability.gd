@@ -16,6 +16,11 @@ var damaging := true           ## breaks disguise and scales with attack speed
 var t := 0.0                   ## seconds since start (attack-speed scaled)
 var has_hit := false
 var hit_list: Array = []
+## Air combat: starting a damaging move in the air cancels the fall, and one
+## aimed up also pushes the player upward (see DopplerPlayer.air_move()).
+var air_hang := true
+var up_boost := 300.0          ## upward speed an up-aimed move gives in the air
+var last_aim := Vector2.ZERO   ## the aim this move used (set by aim())
 
 
 func setup(p: DopplerPlayer, slot_: StringName) -> void:
@@ -37,9 +42,13 @@ func start() -> void:
 	t = 0.0
 	has_hit = false
 	hit_list.clear()
+	last_aim = Vector2.ZERO
 	if damaging:
 		player.break_disguise()
+	var airborne := not player.is_on_floor()
 	_start()
+	if damaging and air_hang and airborne:
+		player.air_move(up_boost if last_aim.y < 0.0 else 0.0)
 
 
 func update(delta: float) -> bool:
@@ -103,12 +112,14 @@ func aim() -> Vector2:
 	var h := Input.get_axis("left", "right")
 	if absf(h) > 0.01:
 		player.facing = 1 if h > 0.0 else -1
-		return Vector2(player.facing, 0)
-	if Input.is_action_pressed("up"):
-		return Vector2.UP
-	if Input.is_action_pressed("crouch"):
-		return Vector2.DOWN
-	return Vector2(player.facing, 0)
+		last_aim = Vector2(player.facing, 0)
+	elif Input.is_action_pressed("up"):
+		last_aim = Vector2.UP
+	elif Input.is_action_pressed("crouch"):
+		last_aim = Vector2.DOWN
+	else:
+		last_aim = Vector2(player.facing, 0)
+	return last_aim
 
 
 ## Free 8-way aim from input, for movement moves (Flight, Dash); falls back to
@@ -121,7 +132,8 @@ func aim8(default_dir: Vector2 = Vector2.ZERO) -> Vector2:
 		v.y = 1.0
 	if v == Vector2.ZERO:
 		v = default_dir if default_dir != Vector2.ZERO else Vector2(player.facing, 0)
-	return v.normalized()
+	last_aim = v.normalized()
+	return last_aim
 
 
 ## Places a forward offset (x = forward, y = down) along a 4-way aim: mirrored

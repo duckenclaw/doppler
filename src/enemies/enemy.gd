@@ -15,6 +15,14 @@ const IMPACT_MIN := 320.0            ## normal impact speed for terrain damage
 const IMPACT_FACTOR := 0.045         ## damage per px/s above IMPACT_MIN
 const BOUNCE := 0.45
 const STICKY_TERRAIN_MULT := 1.5
+## Juggling: a hit carrying `lift` on an airborne enemy resets its fall and
+## sends it up (grounded enemies just take the hit's normal knockback).
+## Every further hit before it lands lifts it a bit higher, so long air combos
+## keep working; sideways push is damped mid-air so it stays in reach.
+const JUGGLE_STEP := 40.0            ## extra lift per airborne hit
+const JUGGLE_MAX_STEPS := 8
+const JUGGLE_H_DAMP := 0.35          ## sideways knockback kept on an airborne lift hit
+const JUGGLE_GRAVITY := 0.5          ## gravity scale while being juggled (hang time)
 
 @export var data: EnemyData
 
@@ -38,6 +46,8 @@ var _hp_bar: ColorRect
 var _hp_back: ColorRect
 var _dps_label: Label
 var _dps_log: Array = []             ## [time, amount] for the training dummy
+var juggle_count := 0                ## airborne lift hits since last landing
+var _juggled := false                ## lifted and not landed yet -> floatier fall
 
 
 static func create(d: EnemyData) -> Enemy:
@@ -123,8 +133,10 @@ func _physics_process(delta: float) -> void:
 		_launched(delta)
 		return
 
-	velocity.y = minf(velocity.y + GRAVITY * delta, 900.0)
+	velocity.y = minf(velocity.y + GRAVITY * _gravity_scale() * delta, 900.0)
 	move_and_slide()
+	if is_on_floor() and velocity.y >= 0.0:
+		_land_juggle()
 	if data.contact_damage > 0.0 and state in [S.PATROL, S.CHASE]:
 		_contact_damage()
 	_update_facing_visual()
@@ -260,8 +272,17 @@ func _ground_ahead(dir: int = 0) -> bool:
 
 # ---- Launched / terrain impact ---------------------------------------------
 
+func _gravity_scale() -> float:
+	return JUGGLE_GRAVITY if _juggled else 1.0
+
+
+func _land_juggle() -> void:
+	juggle_count = 0
+	_juggled = false
+
+
 func _launched(delta: float) -> void:
-	velocity.y = minf(velocity.y + GRAVITY * delta, 1100.0)
+	velocity.y = minf(velocity.y + GRAVITY * _gravity_scale() * delta, 1100.0)
 	var v_before := velocity
 	move_and_slide()
 
@@ -283,6 +304,7 @@ func _launched(delta: float) -> void:
 	# Settle: on the floor and slow -> short stun.
 	if is_on_floor() and absf(velocity.x) < 140.0 and velocity.y >= 0.0:
 		velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
+		_land_juggle()
 		if absf(velocity.x) < 20.0:
 			_terrain_bonus = 1.0
 			_bowled.clear()
@@ -403,15 +425,28 @@ func receive_hit(info: DamageInfo) -> int:
 	if data.dummy:
 		kb *= 0.25
 	var interrupt := not (state == S.WINDUP and data.super_armor_windup and not info.launch)
+	# Juggle lift only applies to enemies already in the air; on the ground a
+	# hit just uses its normal knockback.
+	var lifted := info.lift > 0.0 and interrupt and not is_on_floor()
+	if lifted and not info.launch:
+		kb.x *= JUGGLE_H_DAMP
 	if kb.length() > 1.0 and interrupt:
 		velocity = kb
-		if kb.y < -40.0 and is_on_floor():
-			global_position.y -= 2.0  # unstick from floor so the launch takes
+	if lifted:
+		# Juggle: cancel the fall and lift, a bit more for every airborne hit.
+		var lift := (info.lift + JUGGLE_STEP * mini(juggle_count, JUGGLE_MAX_STEPS)) / sqrt(maxf(data.poise, 0.1))
+		juggle_count += 1
+		if juggle_count >= 2:
+			Juice.popup_text(self, global_position + Vector2(-8, -data.size.y - 14), "juggle %d" % juggle_count, Color(0.6, 0.9, 1.0), 9)
+		velocity.y = minf(velocity.y if kb.length() > 1.0 else 0.0, -lift)
+		_juggled = true
+	if interrupt and velocity.y < -40.0 and is_on_floor():
+		global_position.y -= 2.0  # unstick from floor so the launch takes
 	if interrupt:
 		body_rect.self_modulate = Color.WHITE
 	_terrain_bonus = maxf(info.terrain_bonus, _terrain_bonus if state == S.LAUNCHED else 1.0)
 	_stun = maxf(_stun, info.stun + 0.15)
-	if (info.launch or kb.length() > LAUNCH_SPEED) and interrupt and not data.dummy:
+	if (info.launch or lifted or kb.length() > LAUNCH_SPEED) and interrupt and not data.dummy:
 		_set_state(S.LAUNCHED)
 		_bowled.clear()
 	elif interrupt and state != S.LAUNCHED:
