@@ -2,6 +2,7 @@
 id: block
 name: Terrain Block
 type: obstacle
+tags: [gdd/obstacle]
 category: terrain
 color: "#575766"
 size: configurable        # default 64 x 16

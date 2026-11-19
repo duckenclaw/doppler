@@ -1,5 +1,6 @@
 ---
 type: index
+tags: [gdd/index]
 category: enemies
 updated: 2026-11-19
 ---
@@ -33,3 +34,6 @@ Colour flash on hit, i-frame blink, orange telegraph before attacking, HP bar on
 
 ### Spawning
 `EnemySpawner` spawns Grunts, Spitters and Brutes at its markers, by hand (debug F4) or automatically (F5; every 3 s, max 6 alive).
+
+<!-- Live, sortable view in Obsidian (Bases); GitHub shows the table above. -->
+![Enemies (Obsidian Bases)](../_meta/enemies.base)

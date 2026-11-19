@@ -3,7 +3,9 @@ extends RefCounted
 ## Stateless combat helpers: physics layers, shape queries for attacks, dealing
 ## damage with all the game-feel side effects, and radial explosions.
 
-# Physics layer bits (see project.godot [layer_names]).
+# Physics layer bits (see project.godot [layer_names] and docs/gdd/tech/physics-layers.md).
+# Layers 4, 5 and 10 are free: attacks are shape queries (query_rect) rather than
+# hitbox Areas, and NPCs are plain Node2Ds found through the "npcs" group.
 const L_TERRAIN := 1
 const L_PLAYER := 1 << 1
 const L_ENEMY := 1 << 2

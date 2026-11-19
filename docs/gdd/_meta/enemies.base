@@ -1,0 +1,44 @@
+filters:
+  and:
+    - file.inFolder("docs/gdd/enemies")
+    - type == "enemy"
+formulas:
+  health: note.stats.max_health
+  poise: note.stats.poise
+  chase_speed: note.stats.chase_speed
+  damage: note.attack.damage
+  windup: note.attack.windup
+  cooldown: note.attack.cooldown
+  super_armor: note.attack.super_armor
+properties:
+  formula.health:
+    displayName: HP
+  formula.poise:
+    displayName: Poise
+  formula.chase_speed:
+    displayName: Chase
+  formula.damage:
+    displayName: Dmg
+  formula.windup:
+    displayName: Windup (s)
+  formula.cooldown:
+    displayName: Cooldown (s)
+  formula.super_armor:
+    displayName: Super armour
+views:
+  - type: table
+    name: Enemies
+    order:
+      - file.name
+      - role
+      - formula.health
+      - formula.poise
+      - formula.chase_speed
+      - formula.damage
+      - formula.windup
+      - formula.cooldown
+      - formula.super_armor
+      - status
+    sort:
+      - property: formula.health
+        direction: ASC

@@ -2,6 +2,7 @@
 id: combo
 name: Combos
 type: mechanic
+tags: [gdd/mechanic]
 category: combat
 params:
   combo_window: 1.5       # seconds without a hit before the counter resets

@@ -1,0 +1,152 @@
+{
+  "nodes": [
+    {
+      "id": "doppler",
+      "type": "file",
+      "file": "docs/gdd/characters/doppler.md",
+      "x": -160,
+      "y": -100,
+      "width": 320,
+      "height": 200,
+      "color": "6"
+    },
+    {
+      "id": "golem",
+      "type": "file",
+      "file": "docs/gdd/characters/golem.md",
+      "x": -660,
+      "y": -420,
+      "width": 320,
+      "height": 200,
+      "color": "2"
+    },
+    {
+      "id": "birdie",
+      "type": "file",
+      "file": "docs/gdd/characters/birdie.md",
+      "x": 340,
+      "y": -420,
+      "width": 320,
+      "height": 200,
+      "color": "5"
+    },
+    {
+      "id": "x",
+      "type": "file",
+      "file": "docs/gdd/characters/x.md",
+      "x": -660,
+      "y": 220,
+      "width": 320,
+      "height": 200,
+      "color": "1"
+    },
+    {
+      "id": "froggy",
+      "type": "file",
+      "file": "docs/gdd/characters/froggy.md",
+      "x": 340,
+      "y": 220,
+      "width": 320,
+      "height": 200,
+      "color": "4"
+    },
+    {
+      "id": "switch",
+      "type": "file",
+      "file": "docs/gdd/mechanics/form-switching.md",
+      "x": -160,
+      "y": -460,
+      "width": 320,
+      "height": 160
+    },
+    {
+      "id": "combo",
+      "type": "file",
+      "file": "docs/gdd/mechanics/combo.md",
+      "x": -160,
+      "y": 260,
+      "width": 320,
+      "height": 160
+    },
+    {
+      "id": "knowing",
+      "type": "file",
+      "file": "docs/gdd/mechanics/knowing.md",
+      "x": -1100,
+      "y": -100,
+      "width": 320,
+      "height": 160
+    },
+    {
+      "id": "note",
+      "type": "text",
+      "text": "## Forms map\nDoppler learns each person through [Knowing](docs/gdd/mechanics/knowing.md), then switches between them instantly.\n\nAdd combo routes as text cards and connect them to the forms they use.",
+      "x": 800,
+      "y": -100,
+      "width": 360,
+      "height": 220
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-golem",
+      "fromNode": "doppler",
+      "toNode": "golem",
+      "label": "1 \u00b7 Phlegmatic"
+    },
+    {
+      "id": "k-golem",
+      "fromNode": "knowing",
+      "toNode": "golem",
+      "color": "3"
+    },
+    {
+      "id": "e-birdie",
+      "fromNode": "doppler",
+      "toNode": "birdie",
+      "label": "2 \u00b7 Melancholic"
+    },
+    {
+      "id": "k-birdie",
+      "fromNode": "knowing",
+      "toNode": "birdie",
+      "color": "3"
+    },
+    {
+      "id": "e-x",
+      "fromNode": "doppler",
+      "toNode": "x",
+      "label": "3 \u00b7 Choleric"
+    },
+    {
+      "id": "k-x",
+      "fromNode": "knowing",
+      "toNode": "x",
+      "color": "3"
+    },
+    {
+      "id": "e-froggy",
+      "fromNode": "doppler",
+      "toNode": "froggy",
+      "label": "4 \u00b7 Sanguine"
+    },
+    {
+      "id": "k-froggy",
+      "fromNode": "knowing",
+      "toNode": "froggy",
+      "color": "3"
+    },
+    {
+      "id": "e-sw",
+      "fromNode": "switch",
+      "toNode": "doppler",
+      "label": "instant, keeps velocity"
+    },
+    {
+      "id": "e-co",
+      "fromNode": "doppler",
+      "toNode": "combo",
+      "label": "switch-cancel chains"
+    }
+  ]
+}

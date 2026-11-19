@@ -2,6 +2,8 @@
 id: golem
 name: Golem
 type: character
+tags: [gdd/character]
+aliases: [Phlegmatic]
 role: playable-form
 temperament: Phlegmatic
 essence: Calm, patient, immovable

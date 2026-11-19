@@ -9,7 +9,7 @@ func _init() -> void:
 
 
 func _configure_layers() -> void:
-	collision_layer = 1 << 7
+	collision_layer = Combat.L_MIST
 	collision_mask = 0
 
 
