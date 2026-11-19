@@ -18,6 +18,8 @@ build() {
   run "$SPINE" -i "$art/$c.json" -o "$art/$c.spine" -r
   run "$SPINE" -i "$art/$c.spine" -o "$art/export" -e json+pack
   run "$SPINE" -i "$art/$c.spine" -o "$art/preview" --set "skeleton=$c" -e "$PWD/tools/spine/export_gif.json"
+  # Only export/ is runtime data; keep Godot from importing sources and previews.
+  for d in images preview source; do if [ -d "$art/$d" ]; then touch "$art/$d/.gdignore"; fi; done
 }
 
 case "${1:-all}" in
