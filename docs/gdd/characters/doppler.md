@@ -2,6 +2,7 @@
 id: doppler
 name: Doppler
 type: character
+tags: [gdd/character]
 role: base-form
 temperament: Nothing
 form_key: null            # the base form; press the active form's key to return here

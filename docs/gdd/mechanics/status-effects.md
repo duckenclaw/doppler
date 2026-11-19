@@ -2,6 +2,7 @@
 id: status-effects
 name: Status Effects
 type: mechanic
+tags: [gdd/mechanic]
 category: combat
 effects:
   - {id: stunned, source: "most hits, Shout (1 s)", effect: "no AI control"}

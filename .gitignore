@@ -7,8 +7,8 @@ _ci/
 .idea/
 
 # Obsidian (vault = repo root). Shared config is committed; per-user state
-# and third-party plugin code are not. Obsidian offers to install missing
-# plugins listed in .obsidian/community-plugins.json.
+# and third-party plugin code are not: run tools/obsidian/install_plugins.sh
+# to fetch the plugins listed in .obsidian/community-plugins.json.
 .obsidian/workspace*.json
 .obsidian/cache
 .obsidian/plugins/*/main.js

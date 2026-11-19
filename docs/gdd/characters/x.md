@@ -2,6 +2,8 @@
 id: x
 name: X                   # placeholder name, still open
 type: character
+tags: [gdd/character]
+aliases: [Choleric]
 role: playable-form
 temperament: Choleric
 essence: Driven, fierce, forceful

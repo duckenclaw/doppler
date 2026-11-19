@@ -2,6 +2,8 @@
 id: froggy
 name: Froggy
 type: character
+tags: [gdd/character]
+aliases: [Sanguine]
 role: playable-form
 temperament: Sanguine
 essence: Playful, social, impulsive

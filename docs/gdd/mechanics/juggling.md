@@ -2,6 +2,7 @@
 id: juggling
 name: Juggling
 type: mechanic
+tags: [gdd/mechanic]
 category: combat
 inspiration: Devil May Cry air combos
 params:

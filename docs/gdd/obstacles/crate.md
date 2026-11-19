@@ -2,6 +2,7 @@
 id: crate
 name: Crate
 type: obstacle
+tags: [gdd/obstacle]
 category: movable
 color: "#A6804D"
 size: [20, 20]            # configurable

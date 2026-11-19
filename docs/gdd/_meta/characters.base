@@ -1,0 +1,68 @@
+# Obsidian Bases view of docs/gdd/characters. Nested frontmatter (movement.*)
+# is read through formulas, so numbers stay in one place.
+filters:
+  and:
+    - file.inFolder("docs/gdd/characters")
+    - type == "character"
+formulas:
+  walk_speed: if(note.movement.can_walk == false, "can't walk", note.movement.walk_speed)
+  air_speed: note.movement.air_speed
+  jump_velocity: note.movement.jump_velocity
+  max_fall: note.movement.max_fall
+  primary: note.moves.primary
+  secondary: note.moves.secondary
+  special: note.moves.special
+  evasion: note.moves.evasion
+properties:
+  form_key:
+    displayName: Key
+  formula.walk_speed:
+    displayName: Walk
+  formula.air_speed:
+    displayName: Air
+  formula.jump_velocity:
+    displayName: Jump v
+  formula.max_fall:
+    displayName: Max fall
+  formula.primary:
+    displayName: Primary (J)
+  formula.secondary:
+    displayName: Secondary (I)
+  formula.special:
+    displayName: Special (K)
+  formula.evasion:
+    displayName: Evasion (L)
+views:
+  - type: table
+    name: Forms
+    order:
+      - file.name
+      - form_key
+      - temperament
+      - formula.walk_speed
+      - formula.air_speed
+      - formula.jump_velocity
+      - formula.max_fall
+      - status
+    sort:
+      - property: form_key
+        direction: ASC
+  - type: table
+    name: Moves
+    order:
+      - file.name
+      - form_key
+      - formula.primary
+      - formula.secondary
+      - formula.special
+      - formula.evasion
+    sort:
+      - property: form_key
+        direction: ASC
+  - type: cards
+    name: Cards
+    order:
+      - file.name
+      - temperament
+      - essence
+      - teaches

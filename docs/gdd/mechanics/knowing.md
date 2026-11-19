@@ -2,6 +2,7 @@
 id: knowing
 name: Knowing (learning forms)
 type: mechanic
+tags: [gdd/mechanic]
 category: progression
 params:
   talks_needed: 3         # per NPC in the prototype
