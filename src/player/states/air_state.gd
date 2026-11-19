@@ -1,6 +1,6 @@
 extends State
 ## Airborne movement for every form: variable/fixed jump, air jumps, apex
-## gravity, float, wall grab, headspike, Golem crush, landing.
+## gravity, float, wall/ceiling grab, headspike, Golem crush, landing.
 
 var _spiked: Array = []
 var _crushed: Array = []
@@ -68,6 +68,9 @@ func update(delta: float) -> String:
 		p.on_landed(v_before.y)
 		return "GroundState"
 	if f.can_wall_grab and p.is_on_wall() and v_before.y > -500.0:
+		return "WallGrabState"
+	if f.can_wall_grab and p.is_on_ceiling() and v_before.y < 0.0:
+		p.grab_ceiling = true
 		return "WallGrabState"
 	return ""
 

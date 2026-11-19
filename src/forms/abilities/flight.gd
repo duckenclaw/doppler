@@ -13,6 +13,7 @@ var _rehit := {}
 func _configure() -> void:
 	display_name = "Flight"
 	cooldown = 1.0
+	air_hang = false   # sets its own velocity
 
 
 func _start() -> void:
@@ -46,6 +47,7 @@ func _update(delta: float) -> bool:
 	var before := tmp.size()
 	var info := DamageInfo.make(6.0, v_before.normalized() * 460.0, player, 0.05, 0.2)
 	info.launch = true
+	info.lift = 200.0
 	player.attack(center(), player.form.size + Vector2(12, 12), info, tmp)
 	for i in range(before, tmp.size()):
 		_rehit[tmp[i]] = 0.3

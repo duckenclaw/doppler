@@ -64,6 +64,15 @@ func _run() -> void:
 	await _test_four_way_aim()
 	await _test_strike_up()
 	await _test_grapple_pin_and_throw()
+	await _test_froggy_ceiling_grab()
+	await _test_trap_floats_at_froggy()
+	await _test_grapple_throws_trap()
+	await _test_birdie_dash_lifts()
+	await _test_grenade_ignores_momentum()
+	await _test_juggle()
+	await _test_air_move_resets_fall()
+	await _test_golem_throw()
+	await _test_golem_slam_in_front()
 
 	print("RESULT: %d failures" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -411,5 +420,214 @@ func _test_grapple_pin_and_throw() -> void:
 	await _frames(2)
 	check(e.velocity.y < -300.0 and absf(e.velocity.x) < 60.0, "pressing Up throws the enemy straight up (v=%s)" % e.velocity)
 	_release_all()
+	_clear_enemies()
+	await _seconds(0.5)
+
+
+func _test_froggy_ceiling_grab() -> void:
+	_clear_enemies()
+	_form(&"froggy")
+	_place(Vector2(1000, -2))
+	var lid := Block.new()
+	lid.size = Vector2(120, 10)
+	zone.add_child(lid)
+	lid.global_position = Vector2(1000, -110)
+	await _frames(5)
+	Input.action_press("jump")
+	player.press(&"jump")
+	await _seconds(0.5)
+	Input.action_release("jump")
+	check(player.state_machine.get_current_state_name() == "WallGrabState" and player.is_on_ceiling(), "Froggy sticks to a ceiling (state=%s)" % player.state_machine.get_current_state_name())
+	var y := player.global_position.y
+	await _seconds(0.5)
+	check(absf(player.global_position.y - y) < 1.0, "Froggy stays on the ceiling")
+	player.press(&"jump")
+	await _frames(4)
+	check(player.state_machine.get_current_state_name() == "AirState" and player.velocity.y > 0.0, "jumping off the ceiling kicks down")
+	lid.queue_free()
+	await _seconds(1.0)
+
+
+func _test_trap_floats_at_froggy() -> void:
+	for tr in get_tree().get_nodes_in_group("traps"):
+		tr.queue_free()
+	_form(&"froggy")
+	_place(Vector2(-600, -2))
+	await _frames(5)
+	var c := player.body_center()
+	player.press(&"special")
+	await _frames(3)
+	var traps := get_tree().get_nodes_in_group("traps")
+	check(traps.size() == 1, "Trap placed")
+	if traps.is_empty():
+		return
+	var tr := traps[0] as Node2D
+	await _seconds(0.6)
+	check(tr.global_position.distance_to(c) < 5.0, "Trap floats where Froggy is, not on the floor (trap %s, froggy %s)" % [tr.global_position, c])
+	tr.queue_free()
+	await _frames(2)
+
+
+func _test_grapple_throws_trap() -> void:
+	_clear_enemies()
+	_form(&"froggy")
+	_place(Vector2(1000, -2))
+	player.facing = 1
+	await _frames(5)
+	var tr := Trap.new()
+	zone.add_child(tr)
+	tr.global_position = player.body_center() + Vector2(90, 12)   # off the line: the catch radius still gets it
+	await _frames(3)
+	player.press(&"primary")
+	await _seconds(0.3)
+	check(tr.held, "Grapple catches a Trap (with its wider catch radius)")
+	Input.action_press("up")
+	await _frames(3)
+	check(not tr.held and tr.velocity.y < -300.0, "pressing Up throws the Trap up (v=%s)" % tr.velocity)
+	_release_all()
+	var e := _spawn("grunt", Vector2(1150, -2))
+	await _frames(3)
+	var tr2 := Trap.new()
+	zone.add_child(tr2)
+	tr2.global_position = Vector2(1060, -10)
+	await _frames(2)
+	tr2.launch(Vector2(600, 0), player)
+	await _seconds(0.4)
+	check(not is_instance_valid(tr2) and e.health.current_health < 40.0, "a thrown Trap explodes on the enemy it reaches")
+	if is_instance_valid(tr):
+		tr.queue_free()
+	_clear_enemies()
+	await _seconds(0.5)
+
+
+func _test_birdie_dash_lifts() -> void:
+	_clear_enemies()
+	_form(&"birdie")
+	_place(Vector2(1000, -2))
+	player.facing = 1
+	var e := _spawn("grunt", Vector2(1040, -2))
+	await _frames(5)
+	Input.action_press("right")
+	player.press(&"evasion")
+	await _frames(8)
+	_release_all()
+	check(e.health.current_health < 40.0, "Birdie's Dash damages an enemy it passes through")
+	check(e.velocity.y < -150.0, "Dash lifts the enemy into the air (v=%s)" % e.velocity)
+	_clear_enemies()
+	await _seconds(1.2)
+
+
+func _test_grenade_ignores_momentum() -> void:
+	_form(&"birdie")
+	_place(Vector2(-600, -2))
+	await _frames(5)
+	player.velocity = Vector2(300, -200)
+	Input.action_press("up")
+	var before := get_tree().get_nodes_in_group("grenades").size()
+	player.ability(&"secondary").cd_left = 0.0
+	player.start_ability(player.ability(&"secondary"))
+	_release_all()
+	var g: RigidBody2D = null
+	for n in zone.get_children():
+		if n is Grenade:
+			g = n
+	check(g != null and absf(g.linear_velocity.x) < 0.01, "Grenade thrown up while moving goes straight up (v=%s)" % (g.linear_velocity if g else Vector2.ZERO))
+	if g:
+		g.queue_free()
+	await _frames(2)
+
+
+func _test_juggle() -> void:
+	_clear_enemies()
+	_place(Vector2(-600, -2))
+	var e := _spawn("grunt", Vector2(1200, -2))
+	await _frames(12)
+	var info := DamageInfo.make(1.0, Vector2(400, 0), player, 0.0, 0.0)
+	info.lift = 220.0
+	Combat.deal(e, info)
+	check(e.velocity.y > -40.0 and e.juggle_count == 0, "no juggle lift on a grounded enemy (v=%s)" % e.velocity)
+	_clear_enemies()
+	await _frames(2)
+	e = _spawn("grunt", Vector2(1200, -80))
+	await _frames(12)
+	check(not e.is_on_floor() and e.velocity.y > 0.0, "the enemy is falling")
+	Combat.deal(e, info.duplicate_info())
+	var v1 := e.velocity
+	check(v1.y < -200.0 and e.juggle_count == 1, "an airborne hit cancels the fall and re-lifts (v=%s)" % v1)
+	check(absf(v1.x) < 400.0 * 0.5, "sideways push is damped mid-air so the enemy stays in reach")
+	await _seconds(0.3)
+	Combat.deal(e, info.duplicate_info())
+	check(e.velocity.y < v1.y, "each juggle hit lifts higher (%.0f < %.0f)" % [e.velocity.y, v1.y])
+	await _seconds(2.0)
+	check(e.juggle_count == 0, "juggle count resets on landing")
+	_clear_enemies()
+	await _frames(2)
+
+
+func _test_air_move_resets_fall() -> void:
+	_clear_enemies()
+	_form(&"x")
+	_place(Vector2(-600, -200))
+	player.state_machine.transition_to("AirState")
+	player.velocity = Vector2(0, 450)
+	await _frames(2)
+	player.press(&"primary")
+	await _frames(3)
+	check(player.velocity.y < 100.0, "an air attack cancels the fall (vy=%.0f)" % player.velocity.y)
+	await _seconds(0.4)
+	Input.action_press("up")
+	player.velocity.y = 300.0
+	player.ability(&"primary").cd_left = 0.0
+	player.press(&"primary")
+	await _frames(3)
+	_release_all()
+	check(player.velocity.y < -150.0, "an up-aimed air attack pushes upward (vy=%.0f)" % player.velocity.y)
+	await _seconds(1.5)
+
+
+func _test_golem_throw() -> void:
+	_clear_enemies()
+	_form(&"golem")
+	_place(Vector2(1000, -2))
+	player.facing = 1
+	var e := _spawn("grunt", Vector2(1050, -2))
+	await _frames(5)
+	check(player.ability(&"secondary").display_name == "Throw", "Golem's secondary is Throw")
+	Input.action_press("secondary")
+	player.press(&"secondary")
+	await _frames(3)
+	check(player.state_machine.get_current_state_name() == "AbilityState", "Throw is aiming (wheel open)")
+	Input.action_press("up")
+	Input.action_press("left")
+	await _frames(3)
+	Input.action_release("secondary")
+	await _frames(4)
+	_release_all()
+	check(e.velocity.y < -300.0 and e.velocity.x < -200.0, "Throw sends the enemy along the 8-way aim (up-left) (v=%s)" % e.velocity)
+	check(absf(player.velocity.x) < 50.0 and absf(player.velocity.y) < 50.0, "Golem stays put when throwing")
+	_clear_enemies()
+	await _seconds(1.0)
+
+
+func _test_golem_slam_in_front() -> void:
+	_clear_enemies()
+	_form(&"golem")
+	_place(Vector2(1000, -2))
+	player.facing = 1
+	var front := _spawn("grunt", Vector2(1045, -2))
+	var above := _spawn("grunt", Vector2(1000, -80))
+	above.set_physics_process(false)
+	await _frames(5)
+	Input.action_press("up")
+	player.press(&"primary")
+	var best := Vector2.ZERO
+	for i in 60:
+		await _frames(1)
+		if front.velocity.y < best.y:
+			best = front.velocity
+	_release_all()
+	check(front.health.current_health < 40.0, "Slam with Up still hits in front of Golem")
+	check(above.health.current_health == 40.0, "Slam with Up doesn't hit above Golem")
+	check(best.y < -400.0 and absf(best.x) < 100.0, "Up only sets the force: the enemy is launched straight up (v=%s)" % best)
 	_clear_enemies()
 	await _seconds(0.5)

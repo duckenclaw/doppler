@@ -6,6 +6,7 @@ func _configure() -> void:
 	display_name = "Slime Spit"
 	cooldown = 0.45
 	takes_control = false
+	up_boost = 160.0
 
 
 func _start() -> void:

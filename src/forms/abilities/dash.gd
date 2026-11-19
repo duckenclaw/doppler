@@ -1,8 +1,13 @@
 extends Ability
 ## Birdie · Evasion · Dash: 1 s recharge, available again only after landing.
+## Enemies dashed through take a little damage and get lifted into the air
+## (a juggle starter).
 
 const SPEED := 640.0
 const DURATION := 0.15
+const DAMAGE := 5.0
+const LIFT := 320.0                ## juggle lift on enemies already in the air
+const POP := Vector2(120.0, -300.0)  ## knockback that pops grounded enemies up
 
 var _dir := Vector2.RIGHT
 
@@ -27,6 +32,10 @@ func _start() -> void:
 func _update(_delta: float) -> bool:
 	player.velocity = _dir * SPEED
 	player.move_and_slide()
+	var info := DamageInfo.make(DAMAGE, Vector2(signf(_dir.x) * POP.x, POP.y), player, 0.05, 0.15)
+	info.lift = LIFT
+	info.stun = 0.4
+	hit(center(), player.form.size + Vector2(16, 12), info)
 	if fmod(t, 0.03) < 0.01:
 		_afterimage()
 	if t >= DURATION:

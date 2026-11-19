@@ -12,6 +12,7 @@ var _rehit := {}
 
 
 func _configure() -> void:
+	air_hang = false
 	display_name = "Rolling Boulder"
 	cooldown = 0.5
 

@@ -6,6 +6,7 @@ func _configure() -> void:
 	display_name = "Grenade"
 	cooldown = 0.9
 	takes_control = false
+	up_boost = 160.0
 
 
 func _start() -> void:
@@ -19,6 +20,6 @@ func _start() -> void:
 		v = Vector2(0, 160)
 	g.global_position = center() + Vector2(a.x * 10, a.y * 10 - 6)
 	player.get_parent().add_child(g)
-	g.linear_velocity = v + player.velocity * 0.5
+	g.linear_velocity = v   # aim only: the thrower's momentum is not added
 	g.angular_velocity = dir() * 12.0
 	Juice.squash(player.visual, Vector2(1.15, 0.9), 0.1)

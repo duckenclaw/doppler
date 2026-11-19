@@ -8,6 +8,7 @@ var _crushed: Array = []
 
 
 func _configure() -> void:
+	air_hang = false
 	display_name = "Stomp"
 	cooldown = 0.35
 
