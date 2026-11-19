@@ -2,7 +2,7 @@
 
 *Working draft · v0.3 · 2026-11-19*
 
-This file is the hub. Details live in [`docs/gdd/`](gdd/): one file per [character](gdd/characters/README.md), [enemy](gdd/enemies/README.md), [obstacle](gdd/obstacles/README.md) and [mechanic](gdd/mechanics/README.md), each with YAML frontmatter holding its numbers.
+This file is the hub. Details live in [`docs/gdd/`](gdd/): one file per [character](gdd/characters/README.md), [enemy](gdd/enemies/README.md), [obstacle](gdd/obstacles/README.md) and [mechanic](gdd/mechanics/README.md), each with YAML frontmatter holding its numbers, plus [technical](gdd/tech/README.md) pages. Best viewed in Obsidian (open the repo root as a vault); see [Working on this GDD](gdd/_meta/README.md).
 
 ---
 
@@ -14,6 +14,9 @@ Over the course of the game Doppler meets four people, each embodying one of the
 
 **Genre:** 2D action platformer / character-switch brawler
 **Engine:** Godot 4 (GL Compatibility), built on `sidescroller-godot-template` + shared game kits
+**Platforms:** TBD (developed and tested on desktop) ([Q3](gdd/decisions.md))
+**Audience:** TBD
+**References:** TBD (games, books and art that shape the feel and look)
 **Pillars**
 1. **Identity through others.** Every power is a relationship. Mechanics *are* the characters.
 2. **Unlimited combos.** Instant form switching that keeps momentum turns five movesets into one huge toolkit.
@@ -36,7 +39,7 @@ The four people are the four temperaments:
 
 Each person gets a short relationship arc (meet → conversations/favours → a trial together → "knowing"). When it completes, Doppler unlocks that form (see [Knowing](gdd/mechanics/knowing.md)). The ending asks what Doppler is when it isn't being anyone else. Its own moves (Interact, Shout, Disguise) carry that theme.
 
-> **Open question:** the Choleric character's name. "X" is a placeholder.
+> **Open question:** the Choleric character's name. "X" is a placeholder ([Q1](gdd/decisions.md)).
 
 ---
 
@@ -187,3 +190,24 @@ Shared AI states and feedback: [Enemies overview](gdd/enemies/README.md).
 **Pipeline:** Spine 4.3. Rebuild a character with `tools/spine/build.sh <doppler|golem|...>` (or `all`). Open the `.spine` file in the Spine editor to tweak; edits made in the editor are overwritten by the next script build, so either change the scripts or stop using the script for that asset. Runtime files are in each rig's `export/`, previews in `preview/*.gif`.
 
 **Known limits:** Godot integration (spine-godot runtime vs Godot 4.8 beta) is still to do.
+
+---
+
+## 13. Technical
+
+How the design maps to the Godot project: [Technical overview](gdd/tech/README.md).
+
+| Topic | File |
+|---|---|
+| Design → code map, folders, autoloads, groups | [architecture.md](gdd/tech/architecture.md) |
+| Physics layers, collision matrix | [physics-layers.md](gdd/tech/physics-layers.md) |
+| Input actions and bindings | [input-map.md](gdd/tech/input-map.md) |
+| `project.godot` choices, editor tips | [project-settings.md](gdd/tech/project-settings.md) |
+
+---
+
+## 14. Reference
+
+- [Glossary](gdd/glossary.md): Launch, Juggle, Poise, Sticky and the rest.
+- [Decisions & open questions](gdd/decisions.md)
+- [Working on this GDD](gdd/_meta/README.md): Obsidian setup, frontmatter schema, templates.
