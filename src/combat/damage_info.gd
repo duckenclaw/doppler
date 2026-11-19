@@ -14,6 +14,7 @@ var team: StringName = &"player"
 var tags: PackedStringArray = []
 var sticky: float = 0.0           ## seconds of Sticky to apply
 var breaks_blocks: bool = false
+var lift: float = 0.0              ## juggle: upward speed given to the target (grows per airborne hit)
 
 
 static func make(amount_: float, knockback_: Vector2, source_: Node, hitstop_: float = 0.04,
@@ -31,6 +32,6 @@ static func make(amount_: float, knockback_: Vector2, source_: Node, hitstop_: f
 
 func duplicate_info() -> DamageInfo:
 	var d := DamageInfo.new()
-	for p in ["amount", "knockback", "source", "hitstop", "shake", "stun", "launch", "terrain_bonus", "team", "tags", "sticky", "breaks_blocks"]:
+	for p in ["amount", "knockback", "source", "hitstop", "shake", "stun", "launch", "terrain_bonus", "team", "tags", "sticky", "breaks_blocks", "lift"]:
 		d.set(p, get(p))
 	return d

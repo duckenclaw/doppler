@@ -1,5 +1,6 @@
 extends Ability
-## Froggy · Special · Trap: leave a floating ball that explodes near enemies.
+## Froggy · Special · Trap: leave a ball floating in place at Froggy's position
+## that explodes near enemies. Grapple can catch and throw it.
 
 const MAX_TRAPS := 3
 
@@ -18,5 +19,5 @@ func _start() -> void:
 	var tr := Trap.new()
 	tr.source = player
 	player.get_parent().add_child(tr)
-	tr.global_position = center()
+	tr.global_position = center()   # floats right where Froggy is
 	Juice.burst(player, center(), Color(0.5, 0.9, 0.4), 6, 80.0, 3.0)

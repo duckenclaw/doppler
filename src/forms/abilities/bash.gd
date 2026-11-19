@@ -1,6 +1,7 @@
 extends Ability
 ## Froggy · Evasion · Bash: near an enemy/projectile/object, hold to slow time
-## and aim; release to launch Froggy one way and the target the other.
+## and aim (8-way wheel); release to launch Froggy one way and the target the
+## other. Golem's Throw (throw.gd) reuses the wheel and only throws the target.
 
 const RANGE := 72.0
 const MAX_HOLD := 1.5            ## real seconds
@@ -13,6 +14,8 @@ var _start_real := 0.0
 var _released := false
 var _arrow: Line2D
 var _dir := Vector2.UP
+var range_ := RANGE
+var none_text := "nothing to bash"
 
 
 func _configure() -> void:
@@ -26,14 +29,14 @@ func can_start() -> bool:
 		return false
 	_target = _find_target()
 	if _target == null:
-		Juice.popup_text(player, center() + Vector2(0, -16), "nothing to bash", Color(0.7, 0.7, 0.8), 9)
+		Juice.popup_text(player, center() + Vector2(0, -16), none_text, Color(0.7, 0.7, 0.8), 9)
 		return false
 	return true
 
 
 func _find_target() -> Node2D:
 	var best: Node2D = null
-	var best_d := RANGE
+	var best_d := range_
 	var pool: Array = player.get_tree().get_nodes_in_group("enemies") + player.get_tree().get_nodes_in_group("bashable")
 	for n in pool:
 		if not is_instance_valid(n) or (n.has_method("is_dead") and n.is_dead()):
@@ -48,7 +51,7 @@ func _find_target() -> Node2D:
 func _start() -> void:
 	_released = false
 	_start_real = Time.get_ticks_msec() / 1000.0
-	_dir = Vector2.UP
+	_dir = _initial_dir()
 	Juice.slowmo(TIME_SCALE)
 	_arrow = Line2D.new()
 	_arrow.width = 3.0
@@ -81,15 +84,26 @@ func _update(delta: float) -> bool:
 		var tip := c + _dir * 40.0
 		_arrow.points = PackedVector2Array([c, tip, tip - _dir.rotated(0.5) * 8.0, tip, tip - _dir.rotated(-0.5) * 8.0])
 	var held := Time.get_ticks_msec() / 1000.0 - _start_real
-	if not Input.is_action_pressed("evasion") or held >= MAX_HOLD:
+	if not Input.is_action_pressed(slot) or held >= MAX_HOLD:
 		_release()
 	return false
+
+
+func _initial_dir() -> Vector2:
+	return Vector2.UP
 
 
 func _release() -> void:
 	_released = true
 	t = 0.0
 	Juice.end_slowmo()
+	_launch()
+	if is_instance_valid(_arrow):
+		_arrow.queue_free()
+
+
+## Froggy flies along the aim, the target the opposite way.
+func _launch() -> void:
 	player.velocity = _dir * PLAYER_SPEED
 	player.dash_ready = true
 	player.air_jumps_left = player.form.air_jumps
@@ -108,8 +122,6 @@ func _release() -> void:
 	Juice.shake(0.3)
 	Juice.ring(player, center(), 50.0, Color(1, 1, 0.6), 0.25)
 	Juice.squash(player.visual, Vector2(0.7, 1.35), 0.2)
-	if is_instance_valid(_arrow):
-		_arrow.queue_free()
 
 
 func _target_valid() -> bool:

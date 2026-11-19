@@ -25,6 +25,7 @@ func _start() -> void:
 func make_info() -> DamageInfo:
 	var info := DamageInfo.make(9.0, push(Vector2(440, -120), aim_dir), player, 0.06, 0.15)
 	info.stun = 0.35
+	info.lift = 260.0
 	return info
 
 
