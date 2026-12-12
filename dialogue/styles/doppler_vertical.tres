@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DialogicStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/dialogic/Resources/dialogic_style_layer.gd" id="1"]
+[ext_resource type="Script" path="res://addons/dialogic/Resources/dialogic_style.gd" id="2"]
+[ext_resource type="PackedScene" path="res://addons/dialogic/Modules/DefaultLayoutParts/Layer_Input/full_advance_input_layer.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/dialogue/layout/vertical_layer.tscn" id="4"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1")
+overrides = {}
+
+[sub_resource type="Resource" id="input"]
+script = ExtResource("1")
+scene = ExtResource("3")
+overrides = {}
+
+[sub_resource type="Resource" id="window"]
+script = ExtResource("1")
+scene = ExtResource("4")
+overrides = {}
+
+[resource]
+script = ExtResource("2")
+name = "Doppler Vertical"
+layer_list = Array[String](["10", "11"])
+layer_info = {
+"": SubResource("base"),
+"10": SubResource("input"),
+"11": SubResource("window")
+}

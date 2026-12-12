@@ -1,0 +1,12 @@
+x (angry): Hey. Blank. You walked into my side of the field.
+[actor id="x" action="face" dir="-1"]
+[actor id="x" action="play" animation="shake" loop="true"]
+- Back off.
+	do Story.set_flag("x_backed_off")
+	x: Smart. For now.
+- Stand your ground. | [if Story.has_trait("form:golem")] [else="disable"]
+	do Story.set_flag("x_stood_ground")
+	x (happy): ...Huh. Maybe you're not nothing.
+- Stare back.
+	x: Creepy.
+[actor id="x" action="stop"]

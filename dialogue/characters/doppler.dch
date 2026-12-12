@@ -1,0 +1,60 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+"_translation_id": "",
+"color": Color(0.92, 0.92, 0.95, 1),
+"custom_info": {
+"sound_mood_default": "",
+"sound_moods": {},
+"style": ""
+},
+"default_portrait": "neutral",
+"description": "",
+"display_name": "Doppler",
+"mirror": false,
+"nicknames": [""],
+"offset": Vector2(0, 0),
+"portraits": {
+"neutral": {
+"export_overrides": {
+"body_size": "Vector2(20, 20)",
+"zoom": "9.0"
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1,
+"scene": "res://src/dialogue/block_portrait.tscn"
+},
+"happy": {
+"export_overrides": {
+"body_size": "Vector2(20, 20)",
+"zoom": "9.0"
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1,
+"scene": "res://src/dialogue/block_portrait.tscn"
+},
+"sad": {
+"export_overrides": {
+"body_size": "Vector2(20, 20)",
+"zoom": "9.0"
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1,
+"scene": "res://src/dialogue/block_portrait.tscn"
+},
+"angry": {
+"export_overrides": {
+"body_size": "Vector2(20, 20)",
+"zoom": "9.0"
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1,
+"scene": "res://src/dialogue/block_portrait.tscn"
+}
+},
+"scale": 1.0
+}
