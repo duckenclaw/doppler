@@ -33,3 +33,7 @@ F7 god mode · F8 slow-mo · F9 hitboxes · F10 reset player.
 ```bash
 godot --headless --path . --script tests/test_doppler.gd
 ```
+
+## License
+
+All rights reserved: the code, art, characters and story may not be copied, modified, redistributed or reused without permission. See [LICENSE](LICENSE). Third-party addons keep their own licenses.
