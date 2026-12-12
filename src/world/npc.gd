@@ -3,12 +3,19 @@ class_name NPC
 extends Node2D
 ## One of the four people. Interacting builds "knowing"; at `talks_needed`
 ## Doppler learns their form. Copyable by Doppler's Disguise.
+##
+## With a `timeline` set, Interact opens that Dialogic timeline; a finished
+## conversation counts as one talk. Without one, the next of `lines` pops up in
+## a speech bubble. Each talk also bumps the Story flag `talked:<form_id>` so
+## timelines can branch on how well Doppler knows this person.
 
 @export var form_id: StringName = &"golem"
 @export var look_color := Color(0.55, 0.5, 0.42)
 @export var look_size := Vector2(40, 44)
 @export var talks_needed := 3
 @export var lines: PackedStringArray = ["...", "...", "..."]
+## Dialogic timeline (path, or name in dialogue/timelines/). Empty: bubble lines.
+@export var timeline := ""
 
 var talks := 0
 var _rect: ColorRect
@@ -42,13 +49,30 @@ func _update_hint() -> void:
 
 
 func interact(player: Node) -> void:
-	if talks >= talks_needed:
-		Juice.popup_text(self, global_position + Vector2(-30, -look_size.y - 20), lines[lines.size() - 1], look_color.lightened(0.4), 10)
+	if not timeline.is_empty():
+		if DialogueRunner.start(timeline):
+			DialogueRunner.finished.connect(_on_dialogue_finished.bind(player), CONNECT_ONE_SHOT)
 		return
-	var line := lines[mini(talks, lines.size() - 1)]
+	if talks >= talks_needed:
+		_say(lines[lines.size() - 1])
+		return
+	_say(lines[mini(talks, lines.size() - 1)])
+	_count_talk(player)
+
+
+func _on_dialogue_finished(_timeline: String, player: Node) -> void:
+	if talks < talks_needed:
+		_count_talk(player)
+
+
+func _count_talk(player: Node) -> void:
 	talks += 1
-	Juice.popup_text(self, global_position + Vector2(-40, -look_size.y - 20), line, look_color.lightened(0.4), 10)
+	Story.set_flag(StringName("talked:%s" % form_id), talks)
 	Juice.squash(self, Vector2(1.1, 0.9), 0.2)
 	_update_hint()
 	if talks >= talks_needed and player.has_method("learn_form"):
 		player.learn_form(form_id)
+
+
+func _say(line: String) -> void:
+	SpeechBubble.say(self, line, Vector2(0, -look_size.y - 20))  # above the hint label
