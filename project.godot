@@ -27,6 +27,13 @@ SaveManager="*res://addons/core/save_manager.gd"
 Localization="*res://addons/core/localization.gd"
 Debug="*res://addons/core/debug_overlay.gd"
 Juice="*res://src/autoload/juice.gd"
+Dialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"
+
+[dialogic]
+
+directories/dch_directory={}
+directories/dtl_directory={}
+layout/style_directory={}
 
 [display]
 
@@ -37,7 +44,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/core/plugin.cfg", "res://addons/settings_kit/plugin.cfg", "res://addons/inventory_kit/plugin.cfg", "res://addons/components_kit/plugin.cfg")
+enabled=PackedStringArray("res://addons/core/plugin.cfg", "res://addons/settings_kit/plugin.cfg", "res://addons/inventory_kit/plugin.cfg", "res://addons/components_kit/plugin.cfg", "res://addons/dialogic/plugin.cfg")
 
 [global_group]
 
