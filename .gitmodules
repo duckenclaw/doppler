@@ -20,3 +20,4 @@
 [submodule "third_party/dialogic"]
 	path = third_party/dialogic
 	url = https://github.com/dialogic-godot/dialogic.git
+	ignore = dirty
