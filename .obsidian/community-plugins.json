@@ -4,7 +4,8 @@
   "folder-notes",
   "obsidian-icon-folder",
   "obsidian-meta-bind-plugin",
-  "obsidian-excalidraw-plugin",
   "obsidian-kanban",
-  "obsidian-git"
+  "obsidian-git",
+  "obsidian-excalidraw-plugin",
+  "templater-obsidian"
 ]

@@ -46,12 +46,15 @@ The **Bases** in `_meta/` read nested numbers with formulas (`note.movement.walk
 
 ## Add a page
 1. Create the file in the right folder, named `<id>.md`.
-2. Command palette → **Templates: Insert template** → pick `character` / `enemy` / `obstacle` / `mechanic`.
+2. Templater inserts the folder's template automatically. To insert one by hand: command palette → **Templater: Open insert template modal**.
 3. Fill in `id` and numbers; add a row to the category `README.md` table and, if it matters to the overview, to `docs/GDD.md`.
 4. Run the drift check after changing numbers:
    ```bash
    godot --headless --path . --script tools/gdd_check.gd
    ```
+
+## Theme
+**Pixeloid** (`.obsidian/themes/Pixeloid/`): dark `#2e2e2e`, accent `#009b4c`. Needs the *Pixeloid Mono* font installed; it is not committed.
 
 ## Plugins
 
@@ -68,7 +71,7 @@ or through Settings → Community plugins → Browse. Then restart Obsidian and 
 | **Advanced Tables** | Tab/Enter to navigate and auto-format the many tables | defaults |
 | **Linter** | Tidy YAML and tables on save | YAML: *Format tags in YAML* (array), *YAML timestamp* → modified key `updated`, format `YYYY-MM-DD`; *Insert YAML attributes* off |
 | **Folder notes** | Clicking a folder opens its `README.md` | Folder note name `README`; hide folder note in explorer |
-| **Iconize** | Icons on the category folders | e.g. characters 🧍, enemies 👾, obstacles 🧱, mechanics ⚙️, tech 🛠 |
+| **Iconize** | Icons on folders and pages by path | Rules are committed in `data.json`: Lucide icons in the accent colour |
 | **Meta Bind** | Inline sliders for frontmatter numbers while tuning, e.g. `` `INPUT[slider(minValue(0), maxValue(1000)):movement.max_fall]` `` | defaults |
 | **Excalidraw** | Level sketches, hitbox and combo diagrams in `_attachments/` | Folder `docs/gdd/_attachments` |
 | **Kanban** | Optional prototype board | — |
