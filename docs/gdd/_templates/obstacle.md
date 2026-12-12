@@ -1,6 +1,6 @@
 ---
 id: 
-name: "{{title}}"
+name: "<% tp.file.title %>"
 type: obstacle
 tags: [gdd/obstacle]
 category: 
@@ -9,10 +9,10 @@ size: configurable
 physics_layer: 
 script: src/world/<id>.gd
 status: idea
-updated: "{{date:YYYY-MM-DD}}"
+updated: "<% tp.date.now("YYYY-MM-DD") %>"
 ---
 
-# {{title}}
+# <% tp.file.title %>
 
 What it is and what it blocks or enables.
 

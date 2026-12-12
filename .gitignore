@@ -15,4 +15,5 @@ _ci/
 .obsidian/plugins/*/styles.css
 .obsidian/plugins/*/manifest.json
 .obsidian/plugins/obsidian-git/data.json
+.obsidian/plugins/obsidian-git/obsidian_askpass.sh
 .trash/
