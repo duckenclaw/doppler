@@ -14,3 +14,6 @@
 	path = addons/components_kit
 	url = https://github.com/duckenclaw/godot-components-kit.git
 	ignore = untracked
+[submodule "tools/pixelfx/pixelfx"]
+	path = tools/pixelfx/pixelfx
+	url = https://github.com/patch-gg/pixelfx
