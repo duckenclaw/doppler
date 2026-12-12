@@ -1,6 +1,6 @@
 ---
 id: 
-name: "{{title}}"
+name: "<% tp.file.title %>"
 type: character
 tags: [gdd/character]
 aliases: []
@@ -25,10 +25,10 @@ moves:
 data: src/forms/<id>.tres
 rig: null
 status: idea
-updated: "{{date:YYYY-MM-DD}}"
+updated: "<% tp.date.now("YYYY-MM-DD") %>"
 ---
 
-# {{title}}
+# <% tp.file.title %>
 
 One line: who they are and what Doppler learns from them.
 
