@@ -2,7 +2,7 @@
 type: index
 tags: [gdd/index]
 category: mechanics
-updated: 2026-11-19
+updated: 2026-12-12
 ---
 
 # Mechanics
@@ -15,6 +15,8 @@ updated: 2026-11-19
 | Juggling | Combat | [juggling.md](juggling.md) |
 | Status Effects | Combat | [status-effects.md](status-effects.md) |
 | Combos | Combat | [combo.md](combo.md) |
+| Dialogue | Narrative | [dialogue.md](dialogue.md) |
+| Traits (story flags) | Narrative | [traits.md](traits.md) |
 
 <!-- Live, sortable view in Obsidian (Bases); GitHub shows the table above. -->
 ![Mechanics (Obsidian Bases)](../_meta/mechanics.base)

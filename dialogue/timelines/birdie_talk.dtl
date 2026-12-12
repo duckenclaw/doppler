@@ -1,0 +1,28 @@
+if Story.get_flag("talked:birdie", 0) == 0:
+	birdie: From up high, everything is small and far.
+	[actor id="birdie" action="play" animation="hop" loop="true"]
+	birdie (happy): You're new. You don't have a shape yet, do you?
+	[actor id="birdie" action="stop"]
+	- I'm whatever I'm looking at.
+		do Story.set_flag("birdie_mirror")
+		birdie (happy): Then look up more often.
+	- Show her how heavy you can be. | [if Story.has_trait("form:golem")] [else="disable"]
+		do Story.set_flag("showed_birdie_golem")
+		[actor id="birdie" action="play" animation="shake"]
+		birdie (sad): ...Stone. It never leaves the ground.
+	- Say nothing.
+		birdie: Quiet ones live longer.
+elif Story.get_flag("talked:birdie", 0) == 1:
+	if Story.has("birdie_mirror"):
+		birdie (happy): Still looking up? Good.
+	elif Story.has("showed_birdie_golem"):
+		birdie (sad): You're not going to be heavy at me again, are you?
+	birdie: I watch. I aim. I leave before it matters.
+	- Teach me to leave. | [if Story.has("birdie_mirror")] [else="disable"]
+		birdie: First you have to want to.
+	- Why do you leave?
+		[actor id="birdie" action="play" animation="sway" loop="true"]
+		birdie (sad): Staying is how you get hit.
+else:
+	[actor id="birdie" action="move" by="Vector2(-24, 0)" duration="0.6" wait="true"]
+	birdie (happy): Take the sky. It's lonely, but it's yours.
