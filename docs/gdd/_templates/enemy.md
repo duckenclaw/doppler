@@ -1,6 +1,6 @@
 ---
 id: 
-name: "{{title}}"
+name: "<% tp.file.title %>"
 type: enemy
 tags: [gdd/enemy]
 role: 
@@ -23,10 +23,10 @@ attack:
   super_armor: false
 data: src/enemies/<id>.tres
 status: idea
-updated: "{{date:YYYY-MM-DD}}"
+updated: "<% tp.date.now("YYYY-MM-DD") %>"
 ---
 
-# {{title}}
+# <% tp.file.title %>
 
 One line: its role in a fight.
 
