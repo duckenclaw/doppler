@@ -73,6 +73,10 @@ func _run() -> void:
 	await _test_air_move_resets_fall()
 	await _test_golem_throw()
 	await _test_golem_slam_in_front()
+	_test_story_flags()
+	await _test_npc_bubble()
+	await _test_npc_dialogue_and_choices()
+	await _test_dialogue_zone()
 
 	print("RESULT: %d failures" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -631,3 +635,141 @@ func _test_golem_slam_in_front() -> void:
 	check(best.y < -400.0 and absf(best.x) < 100.0, "Up only sets the force: the enemy is launched straight up (v=%s)" % best)
 	_clear_enemies()
 	await _seconds(0.5)
+
+
+# ---- Dialogue -------------------------------------------------------------------
+
+func _story() -> Node:
+	return get_tree().root.get_node("Story")
+
+
+func _dialogic() -> Node:
+	return get_tree().root.get_node("Dialogic")
+
+
+func _runner() -> Node:
+	return get_tree().root.get_node("DialogueRunner")
+
+
+func _test_story_flags() -> void:
+	var story := _story()
+	story.reset()
+	check(not story.has(&"spared_grunt"), "Story: unset flag is false")
+	story.set_flag(&"spared_grunt")
+	check(story.has_trait(&"spared_grunt"), "Story: a set flag counts as a trait")
+	var data: Dictionary = story.save_data()
+	story.reset()
+	story.load_data(JSON.parse_string(JSON.stringify(data)))
+	check(story.has(&"spared_grunt"), "Story: flags survive a save/load round-trip through JSON")
+	check(story.has_trait(&"form:golem") == player.known_forms.has(&"golem"), "Story: form:<id> traits follow the player's known forms")
+	check(not story.has_trait(&"form:froggy") or player.known_forms.has(&"froggy"), "Story: unknown form is not a trait")
+	story.reset()
+
+
+func _test_npc_bubble() -> void:
+	var npc: NPC = zone.get_node("NPCs/NPC_froggy")
+	npc.interact(player)
+	await _frames(2)
+	var bubble := npc.get_node_or_null("SpeechBubble")
+	check(bubble != null, "an NPC with no timeline says its line in a speech bubble")
+	check(not _runner().is_running(), "a bubble line doesn't open the dialogue UI")
+
+
+## Presses the advance key until a question shows (or the timeline ends).
+func _advance_to_choice(max_presses := 20) -> bool:
+	var d := _dialogic()
+	for i in max_presses:
+		await _seconds(0.15)
+		if d.current_state == d.States.AWAITING_CHOICE:
+			return true
+		if not _runner().is_running():
+			return false
+		d.Inputs.handle_input()
+	return d.current_state == d.States.AWAITING_CHOICE
+
+
+## Picks reply `index` (1-based) once the reply buttons are on screen.
+func _pick(index: int) -> void:
+	var d := _dialogic()
+	for i in 20:
+		var b = d.Choices.get_choice_button(index)
+		if b and b.visible and d.Choices._choice_blocker.is_stopped():
+			b.choice_selected.emit()
+			return
+		if not (b and b.visible):
+			d.Inputs.handle_input()  # choices may wait for one more press to reveal
+		await _seconds(0.15)
+	check(false, "reply %d never became selectable" % index)
+
+
+func _advance_to_end(max_presses := 30) -> void:
+	for i in max_presses:
+		if not _runner().is_running():
+			return
+		await _seconds(0.15)
+		_dialogic().Inputs.handle_input()
+
+
+func _test_npc_dialogue_and_choices() -> void:
+	var story := _story()
+	story.reset()
+	player.known_forms.erase(&"golem")
+	var npc: NPC = zone.get_node("NPCs/NPC_birdie")
+	npc.talks = 0
+	_place(npc.global_position + Vector2(20, -2))
+	await _frames(5)
+	npc.interact(player)
+	await _frames(3)
+	check(_runner().is_running(), "talking to an NPC with a timeline opens the dialogue UI")
+	check(player.process_mode == Node.PROCESS_MODE_DISABLED, "the player is frozen during dialogue")
+	var layout = get_tree().get_meta("dialogic_layout_node", null)
+	check(layout != null and layout.find_child("VerticalLayer", true, false) != null, "the vertical dialogue window is the layout in use")
+	var at_choice := await _advance_to_choice()
+	check(at_choice, "the Birdie timeline reaches a choice")
+	var info: Dictionary = _dialogic().Choices.get_current_question_info()
+	var locked: Array = info.choices.filter(func(c): return c.disabled)
+	check(locked.size() == 1, "the reply needing the Golem form is locked without it")
+	var actor := DialogueActor.find(get_tree(), &"birdie")
+	check(actor != null, "Birdie has a DialogueActor")
+	await _pick(1)
+	await _advance_to_end()
+	check(story.has(&"birdie_mirror"), "picking a reply sets its story flag")
+	check(not _runner().is_running() and player.process_mode != Node.PROCESS_MODE_DISABLED, "the player moves again when the dialogue ends")
+	check(npc.talks == 1 and story.get_flag(&"talked:birdie") == 1, "a finished conversation counts as a talk")
+
+	# Second talk: the reply gated on the earlier choice is now open.
+	npc.interact(player)
+	await _frames(3)
+	at_choice = await _advance_to_choice()
+	info = _dialogic().Choices.get_current_question_info()
+	check(at_choice and info.choices.filter(func(c): return c.disabled).is_empty(), "an earlier choice unlocks a reply in a later conversation")
+	await _pick(2)
+	await _advance_to_end()
+	story.reset()
+
+
+func _test_dialogue_zone() -> void:
+	var story := _story()
+	story.reset()
+	var dz: DialogueZone = zone.get_node("DialogueZones/XField")
+	_place(dz.global_position + Vector2(60, 30))
+	await _frames(5)
+	_place(dz.global_position + Vector2(0, 30))
+	await _frames(5)
+	check(_runner().is_running(), "walking into a dialogue zone starts its timeline")
+	check(story.has(dz.flag_id()), "a once-only zone records that it played")
+	var at_choice := await _advance_to_choice()
+	var x_actor := DialogueActor.find(get_tree(), &"x")
+	check(at_choice and x_actor != null and not x_actor._loop_anim.is_empty(), "an Actor event loops an animation on a world character during a line")
+	await _pick(1)
+	await _advance_to_end()
+	check(x_actor._loop_anim.is_empty(), "looping actor animations stop when the timeline ends")
+	check(story.has(&"x_backed_off"), "the zone's choice set its flag")
+	_place(dz.global_position + Vector2(60, 30))
+	await _frames(5)
+	_place(dz.global_position + Vector2(0, 30))
+	await _frames(5)
+	check(not _runner().is_running(), "a once-only zone doesn't fire again")
+	_place(Vector2(-600, -2))
+	await _frames(3)
+	story.reset()

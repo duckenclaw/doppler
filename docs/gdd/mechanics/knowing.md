@@ -18,6 +18,7 @@ Every power is a relationship. Doppler unlocks a form by getting to know that pe
 
 ## Prototype
 - Each of the four people is an **NPC** in the world. Doppler's [Interact](../characters/doppler.md) talks to the nearest one.
+- An NPC with a `timeline` opens a [Dialogue](dialogue.md); one without says its next line in a speech bubble. Either way it counts as a talk.
 - After `talks_needed` conversations (3), Doppler **learns** the form: big flash, "Learned *Name* [key]" popup, and the form's number key starts working.
 - NPCs can be copied by Disguise (visual only).
 

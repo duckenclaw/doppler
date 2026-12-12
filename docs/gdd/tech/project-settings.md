@@ -30,17 +30,3 @@ What's set in `project.godot` and why. Change settings in the editor (Project �
 | `[global_group]` | see [Architecture](architecture.md#global-groups) | Group names autocomplete |
 | `[editor_plugins]` | core, settings_kit, inventory_kit, components_kit | Shared kits (submodules) |
 
-## Considered, not enabled
-
-| Setting | Why not yet |
-|---|---|
-| `physics/common/physics_interpolation` | Smooths motion on high-refresh screens, but needs `reset_physics_interpolation()` on every teleport (respawn, Dash, form resize). Try it when the camera feels jittery at 144 Hz. |
-| Stricter GDScript warnings (`debug/gdscript/warnings/untyped_declaration`, `unsafe_*`) | Useful for catching typos, but the prototype has many untyped locals. Turn on per file with `@warning_ignore` once code settles. |
-| `application/run/max_fps` | Uncapped is fine for testing; cap in release with V-Sync off. |
-| `debug/settings/stdout/print_fps` | Debug HUD already shows FPS. |
-
-## Editor tips for this project
-- **Editor Settings → Text Editor → External** if you code in VS Code/Rider (`{project} --goto {file}:{line}:{col}`).
-- **Debug → Visible Collision Shapes** while running shows every collider; F9 adds the attack rectangles.
-- **Remote** scene tree (while running) lets you edit `FormData` numbers live; copy good values back into the `.tres`, then the GDD (run `tools/gdd_check.gd`).
-- Folders with a `.gdignore` (`docs/`, `tools/spine/`, Spine `images/`/`preview/`/`source/`) don't appear in the FileSystem dock and aren't imported.

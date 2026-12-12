@@ -8,6 +8,11 @@
 [ext_resource type="Script" uid="uid://c0s7xb23jappt" path="res://src/world/crate.gd" id="6"]
 [ext_resource type="Script" uid="uid://dtdfhyuh5ldey" path="res://src/world/enemy_spawner.gd" id="7"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="8"]
+[ext_resource type="Script" path="res://src/dialogue/dialogue_actor.gd" id="9"]
+[ext_resource type="Script" path="res://src/world/dialogue_zone.gd" id="10"]
+
+[sub_resource type="RectangleShape2D" id="ZoneShape"]
+size = Vector2(16, 64)
 
 [node name="TestZone" type="Node2D" unique_id=1346237255]
 script = ExtResource("1")
@@ -166,6 +171,11 @@ form_id = &"birdie"
 look_color = Color(0.45, 0.7, 1, 1)
 look_size = Vector2(16, 16)
 lines = PackedStringArray("From up high, everything is small and far.", "I watch. I aim. I leave before it matters.", "Take the sky. It\'s lonely, but it\'s yours.")
+timeline = "birdie_talk"
+
+[node name="DialogueActor" type="Node" parent="NPCs/NPC_birdie"]
+script = ExtResource("9")
+actor_id = &"birdie"
 
 [node name="NPC_x" type="Node2D" parent="NPCs" unique_id=1064836814]
 position = Vector2(-760, 0)
@@ -175,6 +185,10 @@ look_color = Color(0.9, 0.3, 0.35, 1)
 look_size = Vector2(20, 28)
 lines = PackedStringArray("Move. You\'re in my way. ...Or keep up.", "Hit first. Hit harder. Don\'t stop.", "Fine. You burn like I do now.")
 
+[node name="DialogueActor" type="Node" parent="NPCs/NPC_x"]
+script = ExtResource("9")
+actor_id = &"x"
+
 [node name="NPC_froggy" type="Node2D" parent="NPCs" unique_id=808937557]
 position = Vector2(-690, 0)
 script = ExtResource("5")
@@ -182,6 +196,17 @@ form_id = &"froggy"
 look_color = Color(0.4, 0.85, 0.4, 1)
 look_size = Vector2(18, 14)
 lines = PackedStringArray("Ooh, a blank! Hi! Wanna play?", "Grab things! Throw things! Grab people!", "Yay! Best friends! Hop hop!")
+
+[node name="DialogueZones" type="Node2D" parent="."]
+
+[node name="XField" type="Area2D" parent="DialogueZones"]
+position = Vector2(-725, -32)
+script = ExtResource("10")
+timeline = "x_field_zone"
+zone_id = &"x_field"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DialogueZones/XField"]
+shape = SubResource("ZoneShape")
 
 [node name="Props" type="Node2D" parent="." unique_id=330514004]
 
