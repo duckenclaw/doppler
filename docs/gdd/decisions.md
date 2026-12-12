@@ -25,6 +25,7 @@ Newest first. When a question is settled, move it to *Decisions* with the date a
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | Dialogue uses Dialogic 2 as a submodule (`third_party/dialogic`, symlinked into `addons/`); traits are save flags in a `Story` autoload | Proven editor + timeline format; the repo root of Dialogic is a whole project so it can't be submoduled straight into `addons/`. Traits as plain flags keep quests, dialogue and saves decoupled; see [Traits](mechanics/traits.md) |
 | 2026-11-19 | Attacks are shape queries, not hitbox Areas; physics layers 4/5 freed | Simpler timing, one frame per hit; see [Physics layers](tech/physics-layers.md) |
 | 2026-11-19 | GDD split into one file per character/enemy/obstacle/mechanic with frontmatter numbers | Easier to edit, diff and query (Obsidian Bases) |
 | — | Attacks aim 4-way; Flight, Dash, Bash, Throw use 8-way | Readable combat; see [Controls](../GDD.md#4-controls) |
