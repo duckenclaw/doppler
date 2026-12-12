@@ -1,21 +1,48 @@
-MIT License
+Doppler
+Copyright (c) 2026 DuckenClaw. All rights reserved.
 
-Copyright (c) 2026 DuckenClaw
+This repository and everything in it that is not listed under "Third-party
+components" below (the "Work") is the property of DuckenClaw. The Work
+includes, without limitation, the source code, scenes, resources, art,
+animation, audio, writing, characters, story, dialogue, level designs, game
+design documents, and the names "Doppler" and its characters.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+No license is granted. Except as expressly allowed in writing by DuckenClaw,
+you may not:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+  - copy, reproduce or redistribute the Work, in whole or in part;
+  - modify the Work or create derivative works based on it;
+  - publish, sell, sublicense, or otherwise make the Work or any build of it
+    available to others;
+  - use any part of the Work, including its art, characters, story or
+    writing, in another project, whether commercial or not;
+  - use the Work to train, fine-tune or evaluate machine-learning models.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+The Work is published for viewing only. Viewing the repository on GitHub,
+and the forking that GitHub's Terms of Service permit for that purpose, does
+not grant any of the rights above.
+
+To ask for permission, contact DuckenClaw through https://github.com/duckenclaw.
+
+Contributions: by submitting a pull request or other contribution, you agree
+that DuckenClaw may use, modify and relicense it as part of the Work.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK.
+
+Versions of this repository published before this notice was added were
+released under the MIT License; those earlier copies remain under it.
+
+Third-party components
+----------------------
+
+The git submodules in addons/, third_party/ and tools/ are separate projects
+under their own licenses (each folder contains its LICENSE file). This notice
+does not change them. They include:
+
+  - addons/core, addons/settings_kit, addons/inventory_kit,
+    addons/components_kit: MIT License, Copyright (c) DuckenClaw
+  - Dialogic (third_party/dialogic, linked as addons/dialogic): MIT License,
+    Copyright (c) 2020 - present Emilio Coppola
+  - pixelfx (tools/pixelfx/pixelfx): MIT License, Copyright (c) 2026 Patch
