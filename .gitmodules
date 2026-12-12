@@ -17,3 +17,6 @@
 [submodule "tools/pixelfx/pixelfx"]
 	path = tools/pixelfx/pixelfx
 	url = https://github.com/patch-gg/pixelfx
+[submodule "third_party/dialogic"]
+	path = third_party/dialogic
+	url = https://github.com/dialogic-godot/dialogic.git
