@@ -17,3 +17,11 @@ _ci/
 .obsidian/plugins/obsidian-git/data.json
 .obsidian/plugins/obsidian-git/obsidian_askpass.sh
 .trash/
+
+# Exports (the folder stays, so Godot skips it)
+builds/*
+!builds/.gdignore
+
+# Local files
+CLAUDE.md
+.claude/
