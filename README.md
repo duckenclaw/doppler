@@ -1,3 +1,11 @@
+<!-- brand:top -->
+![Doppler: Look like anyone. Become who you know.](.github/banner.png)
+
+![Godot 4.8](https://img.shields.io/badge/Godot-4.8-009b4c?labelColor=2e2e2e&logo=godotengine&logoColor=white) ![language GDScript](https://img.shields.io/badge/language-GDScript-009b4c?labelColor=2e2e2e) ![license all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-009b4c?labelColor=2e2e2e)
+
+**[Portfolio](https://sen.duckenclaw.eu/portfolio)**
+<!-- /brand:top -->
+
 # Doppler
 
 A 2D action platformer about a newborn being of true nothingness who can look like
@@ -37,3 +45,11 @@ godot --headless --path . --script tests/test_doppler.gd
 ## License
 
 All rights reserved: the code, art, characters and story may not be copied, modified, redistributed or reused without permission. See [LICENSE](LICENSE). Third-party addons keep their own licenses.
+
+<!-- brand:end -->
+---
+
+<a href="https://sen.duckenclaw.eu"><img src=".github/duckclaw-icon.png" width="40" alt="DuckenClaw"></a>
+
+Made by [DuckenClaw](https://sen.duckenclaw.eu), game developer and designer. More projects in my [portfolio](https://sen.duckenclaw.eu/portfolio).
+<!-- /brand:end -->
