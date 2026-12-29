@@ -58,7 +58,7 @@ static func create(d: EnemyData) -> Enemy:
 
 func _ready() -> void:
 	if data == null:
-		data = EnemyData.new()
+		data = load("res://src/enemies/grunt.tres")
 	add_to_group("enemies")
 	collision_layer = Combat.L_ENEMY
 	collision_mask = Combat.SOLID
@@ -142,6 +142,11 @@ func _physics_process(delta: float) -> void:
 	_update_facing_visual()
 	if data.dummy and _dps_label:
 		_update_dps()
+
+
+## What Doppler becomes by copying this enemy.
+func creature() -> FormData:
+	return data
 
 
 # ---- AI --------------------------------------------------------------------
@@ -228,8 +233,7 @@ func _do_attack() -> void:
 		var dir := Vector2(facing, 0)
 		if p:
 			dir = (p.global_position + Vector2(0, -10) - (global_position + Vector2(0, -data.size.y * 0.5))).normalized()
-		var proj := Projectile.create(&"enemy", self, dir * data.projectile_speed, data.attack_damage,
-				Color(1, 0.5, 0.2), Vector2(8, 8))
+		var proj := data.make_spit(self, dir)
 		proj.global_position = global_position + Vector2(facing * data.size.x * 0.5, -data.size.y * 0.5)
 		get_parent().add_child(proj)
 		Juice.squash(visual, Vector2(0.8, 1.2), 0.15)
@@ -237,10 +241,7 @@ func _do_attack() -> void:
 	var center := global_position + Vector2(facing * (data.size.x * 0.5 + data.attack_size.x * 0.5), -data.size.y * 0.5)
 	Juice.squash(visual, Vector2(1.3, 0.85), 0.15)
 	for body in Combat.query_rect(self, center, data.attack_size, Combat.L_PLAYER):
-		var info := DamageInfo.make(data.attack_damage, Vector2(data.attack_knockback.x * facing, data.attack_knockback.y), self, 0.06, 0.25)
-		info.team = team
-		info.stun = 0.3
-		Combat.deal(body, info)
+		Combat.deal(body, data.make_swing(self, Vector2(data.attack_knockback.x * facing, data.attack_knockback.y)))
 
 
 func _recover(delta: float) -> void:

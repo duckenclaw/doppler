@@ -70,7 +70,7 @@ func _ready() -> void:
 	_help.modulate = Color(1, 1, 1, 0.7)
 	_help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_help.position = Vector2(16, -64)
-	_help.text = "A/D move  W/Space jump  S crouch  J/I/K/L moves  1-4 forms (again = Doppler)\nF1 HUD  F2 learn all  F4 spawn  F5 auto-spawn  F6 kill all  F7 god  F8 slow-mo  F9 hitboxes  F10 reset"
+	_help.text = "A/D move  W/Space jump  S crouch  J/I/K/L moves  1-4 forms (again = Doppler)  Q back to Doppler\nF1 HUD  F2 learn all  F4 spawn  F5 auto-spawn  F6 kill all  F7 god  F8 slow-mo  F9 hitboxes  F10 reset"
 	_root.add_child(_help)
 
 	_combo = _label(28)
@@ -156,7 +156,7 @@ func _process(delta: float) -> void:
 		"vel: (%.0f, %.0f)  speed %.0f" % [player.velocity.x, player.velocity.y, player.velocity.length()],
 		"floor: %s  wall: %s  ceil: %s" % [player.is_on_floor(), player.is_on_wall(), player.is_on_ceiling()],
 		"air jumps: %d  dash ready: %s" % [player.air_jumps_left, player.dash_ready],
-		"disguise: %s  mist: %s  rage: %.1f" % [player.disguise_id if player.disguise_id != &"" else "-", player.mist, maxf(player.rage_time, 0.0)],
+		"cover: %s  copy left: %s  mist: %s  rage: %.1f" % [player.cover if player.cover != &"" else "-", "%.1fs" % player.disguise_time if player.disguise_time > 0.0 else "-", player.mist, maxf(player.rage_time, 0.0)],
 		"combo: %d" % Juice.combo,
 		"enemies: %d%s" % [spawner.alive() if spawner else 0, "  (auto)" if spawner and spawner.auto_spawn else ""],
 		"fps: %d  time scale: %.2f" % [Engine.get_frames_per_second(), Engine.time_scale],

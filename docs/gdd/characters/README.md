@@ -2,7 +2,7 @@
 type: index
 tags: [gdd/index]
 category: characters
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Characters (forms)
@@ -17,7 +17,7 @@ updated: 2026-11-19
 
 ## Shared rules
 - Switching between forms: see [Form switching](../mechanics/form-switching.md).
-- Each form is a `FormData` resource (`src/forms/*.tres`) with its size, movement rules and four ability scripts (`src/forms/abilities/`).
+- Each form is a `FormData` resource (`src/forms/*.tres`) with its size, movement rules and one to four ability scripts (`src/forms/abilities/`). Enemies use the same format, so Doppler can become them too: see [Disguise](../mechanics/disguise.md).
 
 ## Gameplay states
 Every form runs on the same player state machine; each character file maps these to its animations.

@@ -23,7 +23,7 @@ func _go() -> void:
 	for i in 20:
 		await process_frame
 	player.set("_switch_cd", 0.0)
-	player.set_form(&"golem")
+	player.become(player.forms[&"golem"])
 	Combat.debug_draw = true
 	for i in 60:
 		await process_frame

@@ -22,12 +22,12 @@ moves:
 data: src/forms/doppler.tres
 rig: art/spine/doppler/
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Doppler (base form)
 
-A newborn being made of *true nothingness*. It can look like anyone it sees, but can only *become* someone once it truly knows them. Its own moves (Interact, Shout, Disguise) carry that theme. See the [GDD](../../GDD.md#2-theme--narrative-frame).
+A newborn being made of *true nothingness*. It can borrow the body of anyone it sees, but a form is only its own once it truly knows that person. Its own moves (Interact, Shout, Disguise) carry that theme. See the [GDD](../../GDD.md#2-theme--narrative-frame).
 
 ## Movement
 - Fastest walk speed of all forms.
@@ -36,12 +36,12 @@ A newborn being made of *true nothingness*. It can look like anyone it sees, but
 
 ## Moves
 
-| Slot | Move | Cooldown | Description |
-|---|---|---|---|
-| Primary | **Interact** | 0.25 s | Talk to NPCs and use objects. This is how Doppler gets to know people (see [Knowing](../mechanics/knowing.md)). |
-| Secondary | **Shout** | 0.8 s | A cone (4-way aim) that pushes and stuns for 1 s. No damage. |
-| Special | **Disguise** | 0.4 s | Copies the look (colour and size) of the nearest person or enemy. Visual only. Enemies of the copied type ignore Doppler until it attacks (see [Status effects](../mechanics/status-effects.md)). |
-| Evasion | **Dodge Roll** | 0.35 s | Long (0.5 s), slow roll with invulnerability frames. |
+| Slot      | Move           | Cooldown | Description                                                                                                                                                                                       |
+| --------- | -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary   | **Interact**   | 0.25 s   | Talk to NPCs and use objects. This is how Doppler gets to know people (see [Knowing](../mechanics/knowing.md)).                                                                                   |
+| Secondary | **Shout**      | 0.8 s    | A cone (4-way aim) that pushes and stuns for 1 s. No damage.                                                                                                                                      |
+| Special   | **Disguise**   | 30 s     | Turns into the nearest creature with its body, movement and moves; press Q to turn back. Cooldown starts on leaving the copy, 30 s by default (0.4 s after a failed try). See [Disguise](../mechanics/disguise.md). |
+| Evasion   | **Dodge Roll** | 0.35 s   | Long (0.5 s), slow roll with invulnerability frames.                                                                                                                                              |
 
 ## Animation states
 

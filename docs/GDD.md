@@ -1,6 +1,6 @@
 # Doppler — Game Design Document
 
-*Working draft · v0.3 · 2026-11-19*
+*Working draft · v0.4 · 2026-12-29*
 
 This file is the hub. Details live in [`docs/gdd/`](gdd/): one file per [character](gdd/characters/README.md), [enemy](gdd/enemies/README.md), [obstacle](gdd/obstacles/README.md) and [mechanic](gdd/mechanics/README.md), each with YAML frontmatter holding its numbers, plus [technical](gdd/tech/README.md) pages. Best viewed in Obsidian (open the repo root as a vault); see [Working on this GDD](gdd/_meta/README.md).
 
@@ -8,7 +8,7 @@ This file is the hub. Details live in [`docs/gdd/`](gdd/): one file per [charact
 
 ## 1. Pitch
 
-**Doppler** is a 2D action platformer about a newborn being made of *true nothingness*. Because it is nothing, it can look like anyone it sees. But it can only *become* someone (use their strength, their movement, their way of fighting) once it truly knows them.
+**Doppler** is a 2D action platformer about a newborn being made of *true nothingness*. Because it is nothing, it can turn into anyone it sees and borrow their strength, their movement, their way of fighting. But a borrowed body has to be given back. It only keeps someone's form once it truly knows them.
 
 Over the course of the game Doppler meets four people, each embodying one of the classical temperaments. Getting to know each one unlocks that person as a form. Doppler can switch between forms instantly and mid-air, and chaining one person's abilities into another's gives the player stylish, open-ended combos. Through these borrowed selves Doppler slowly works out who *it* is.
 
@@ -26,7 +26,7 @@ Over the course of the game Doppler meets four people, each embodying one of the
 
 ## 2. Theme & Narrative Frame
 
-Doppler is born blank: no face, no voice, no history. Looking is free (it can wear any outward appearance immediately), but appearance is hollow. Real ability comes from *understanding*: listening to someone, spending time with them, seeing the world the way they do.
+Doppler is born blank: no face, no voice, no history. Copying is easy (it can take any body it sees), but a copy is only borrowed. A form of its own comes from *understanding*: listening to someone, spending time with them, seeing the world the way they do.
 
 The four people are the four temperaments:
 
@@ -65,7 +65,7 @@ Each person gets a short relationship arc (meet → conversations/favours → a 
 | Special move | K |
 | Evasion move | L |
 | Turn into known character | 1 / 2 / 3 / 4 |
-| Return to Doppler | press the **active** form's number again |
+| Return to Doppler | Q, or press the **active** form's number again |
 
 **Attack aim is 4-way.** Attacks go strictly right, left, up or down, never diagonally. A held left/right wins (the way you're moving), so Right + Up attacks straight right. Up (W) or Down (S) on its own aims up or down; no direction attacks the way you face. Every form can attack in all four directions. Exceptions: Flight, Dash, Bash and Golem's Throw use a free 8-direction aim; Golem's Slam always hits in front and only uses the held direction (8-way) for where it sends the target; Stomp keeps its fixed shape.
 
@@ -76,6 +76,8 @@ All bindings are rebindable and persisted through the Settings Kit.
 ## 5. Forms
 
 Switching is instant, keeps velocity and cancels the current move; growing into a larger form needs room. Full rules: [Form switching](gdd/mechanics/form-switching.md).
+
+Doppler's Disguise goes further: it turns into any nearby creature, enemy or person, with all its moves. Full rules: [Disguise](gdd/mechanics/disguise.md).
 
 | Key | Form | Temperament | Movement in short | Moves (Primary / Secondary / Special / Evasion) |
 |---|---|---|---|---|
@@ -109,7 +111,7 @@ Each character file has movement, moves (with cooldowns and damage), animation s
 | [Brute](gdd/enemies/brute.md) | Heavy | Large, high poise (resists light knockback), super-armoured slow swing |
 | [Training Dummy](gdd/enemies/training-dummy.md) | Test target | Infinite HP, shows damage/DPS |
 
-Shared AI states and feedback: [Enemies overview](gdd/enemies/README.md).
+Each one can be copied with [Disguise](gdd/mechanics/disguise.md). Shared AI states and feedback: [Enemies overview](gdd/enemies/README.md).
 
 ---
 

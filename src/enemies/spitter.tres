@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/forms/abilities/spit.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -18,3 +19,8 @@ attack_cooldown = 1.6
 ranged = true
 keep_distance = 170.0
 projectile_speed = 300.0
+can_jump = false
+air_speed = 90.0
+primary = ExtResource("2")
+ability_names = PackedStringArray("Spit", "", "", "")
+disguise_group = &"spitter"

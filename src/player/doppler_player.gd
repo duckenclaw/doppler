@@ -1,11 +1,13 @@
 class_name DopplerPlayer
 extends CharacterBody2D
-## Doppler: one CharacterBody2D that wears different forms.
+## Doppler: one CharacterBody2D that can be any creature.
 ##
-## The active FormData supplies size, movement rules and four Abilities. Generic
-## states (Ground/Air/WallGrab/Ability/Hurt/Dead) in the shared Components-Kit
-## StateMachine ask the form how to move. Switching forms keeps velocity, cancels
-## the current move and resizes the collider (blocked if there's no room).
+## become() is the only way to change body, for number keys and Disguise alike.
+## The active FormData supplies size, movement rules and one to four Abilities.
+## Generic states (Ground/Air/WallGrab/Ability/Hurt/Dead) in the shared
+## Components-Kit StateMachine ask the form how to move. Changing body keeps
+## velocity, cancels the current move and resizes the collider (blocked if
+## there's no room).
 
 signal form_changed(form: FormData)
 signal form_learned(form: FormData)
@@ -32,7 +34,7 @@ const AIR_MOVES_MAX := 6             ## air moves per airtime that cancel the fa
 var team: StringName = &"player"
 var form: FormData
 var forms := {}                      ## id -> FormData
-var abilities := {}                  ## id -> {slot -> Ability}
+var abilities := {}                  ## FormData -> {slot -> Ability}, filled by become()
 var known_forms: Array[StringName] = []
 var current_ability: Ability = null
 
@@ -49,7 +51,8 @@ var rage_time := 0.0
 var damage_mult := 1.0
 var attack_speed_mult := 1.0
 var speed_mult := 1.0
-var disguise_id: StringName = &""
+var cover: StringName = &""          ## creatures of this group ignore Doppler; "" = none
+var disguise_time := 0.0             ## seconds left in a copy that has a duration
 var pending_state := ""              ## an ability can request the next state
 var spawn_point := Vector2.ZERO
 var facing_locked := false
@@ -66,6 +69,7 @@ var camera: GameCamera
 @onready var state_machine: StateMachine = $StateMachine
 @onready var collision: CollisionShape2D = $CollisionShape2D
 
+var _disguise: Ability = null        ## the Disguise move that made the current body, if any
 var _buffer := {}                    ## action -> real time pressed
 var _switch_cd := 0.0
 var _step_timer := 0.0
@@ -103,20 +107,11 @@ func _ready() -> void:
 	add_child(camera)
 
 	for id in FORM_PATHS:
-		var fd := load(FORM_PATHS[id]) as FormData
-		forms[id] = fd
-		var slot_map := {}
-		var scripts := [fd.primary, fd.secondary, fd.special, fd.evasion]
-		for i in 4:
-			if scripts[i]:
-				var ab: Ability = scripts[i].new()
-				ab.setup(self, SLOTS[i])
-				slot_map[SLOTS[i]] = ab
-		abilities[id] = slot_map
+		forms[id] = load(FORM_PATHS[id]) as FormData
 	for id in start_known:
 		if not known_forms.has(id):
 			known_forms.append(id)
-	set_form(&"doppler", true)
+	become(forms[&"doppler"], true)
 
 
 func _provision_inputs() -> void:
@@ -129,9 +124,10 @@ func _provision_inputs() -> void:
 func _physics_process(delta: float) -> void:
 	_switch_cd -= delta
 	invuln = maxf(invuln - delta, 0.0)
-	for id in abilities:
-		for s in abilities[id]:
-			(abilities[id][s] as Ability).tick(delta)
+	for moves in abilities.values():
+		for ab: Ability in moves.values():
+			ab.tick(delta)
+	_tick_disguise(delta)
 
 	if rage_time > 0.0:
 		rage_time -= delta
@@ -167,6 +163,8 @@ func _input(event: InputEvent) -> void:
 	for i in 4:
 		if event.is_action_pressed("form_%d" % (i + 1)):
 			switch_to_slot(i + 1)
+	if event.is_action_pressed("revert"):
+		revert()
 
 
 func _now() -> float:
@@ -270,7 +268,7 @@ func footstep(delta: float) -> void:
 # ---- Abilities -------------------------------------------------------------------
 
 func ability(slot: StringName) -> Ability:
-	return abilities.get(form.id, {}).get(slot)
+	return abilities[form].get(slot)
 
 
 ## Check buffered ability presses for the current form. Returns true if a
@@ -319,7 +317,7 @@ func cancel_ability() -> void:
 ## Deal `base` to everything on enemy/movable/breakable layers in a world rect.
 ## `already` prevents hitting the same target twice in one swing.
 func attack(center: Vector2, size: Vector2, base: DamageInfo, already: Array = []) -> int:
-	break_disguise()
+	blow_cover()
 	var hits := 0
 	for b in Combat.query_rect(self, center, size, Combat.L_ENEMY | Combat.L_MOVABLE | Combat.L_BREAKABLE):
 		if already.has(b):
@@ -345,42 +343,80 @@ func switch_to_slot(n: int) -> void:
 	if n < 1 or n > FORM_ORDER.size():
 		return
 	var id := FORM_ORDER[n - 1]
+	if form.id == id:
+		revert()
+		return
 	if not known_forms.has(id):
 		Juice.popup_text(self, body_center() + Vector2(0, -16), "I don't know them yet", Color(0.7, 0.7, 0.8), 9)
 		return
-	set_form(&"doppler" if form.id == id else id)
+	become(forms[id])
 
 
-func set_form(id: StringName, force: bool = false) -> bool:
-	if not forms.has(id):
+## Back to Doppler's own body.
+func revert() -> void:
+	if form != forms[&"doppler"]:
+		become(forms[&"doppler"])
+
+
+## Turn into any creature: a form, a person or an enemy. Its FormData brings the
+## body, movement, moves and the group it fools. Pass the Disguise move as
+## `disguise` for a copy: that applies the creature's duration, and its cooldown
+## once Doppler leaves the body.
+func become(creature: FormData, force: bool = false, disguise: Ability = null) -> bool:
+	if creature == null:
 		return false
 	if not force and (_switch_cd > 0.0 or is_dead()):
 		return false
-	var fd: FormData = forms[id]
-	if not force and form and not _has_room(fd.size):
+	if not force and not _has_room(creature.size):
 		Juice.flash(body_rect, 0.15, Color(3, 0.4, 0.4))
 		Juice.shake(0.12)
 		Juice.popup_text(self, body_center() + Vector2(0, -16), "no room", Color(1, 0.5, 0.5), 9)
 		return false
 	cancel_ability()
 	_set_mist(false)
-	disguise_id = &""
-	form = fd
+	if _disguise:
+		_disguise.cd_left = form.disguise_cooldown
+	_disguise = disguise
+	disguise_time = creature.disguise_duration if disguise else 0.0
+	cover = creature.disguise_group
+	form = creature
+	if not abilities.has(creature):
+		abilities[creature] = _make_abilities(creature)
 	_switch_cd = SWITCH_COOLDOWN
-	air_jumps_left = mini(air_jumps_left, fd.air_jumps) if is_on_floor() == false else fd.air_jumps
-	_apply_look(fd.color, fd.size)
-	(collision.shape as RectangleShape2D).size = fd.size
-	collision.position = Vector2(0, -fd.size.y * 0.5)
+	air_jumps_left = mini(air_jumps_left, creature.air_jumps) if is_on_floor() == false else creature.air_jumps
+	_apply_look(creature.color, creature.size)
+	(collision.shape as RectangleShape2D).size = creature.size
+	collision.position = Vector2(0, -creature.size.y * 0.5)
 	spin.rotation = 0.0
 	if not force:
 		Juice.flash(body_rect, 0.06)
 		Juice.hitstop(0.04)
-		Juice.burst(self, body_center(), fd.color, 14, 160.0, 4.0, 0.35)
+		Juice.burst(self, body_center(), creature.color, 14, 160.0, 4.0, 0.35)
 		Juice.squash(visual, Vector2(1.3, 0.7), 0.2)
 		if state_machine and state_machine.current_state and String(state_machine.current_state.name) in ["AbilityState", "WallGrabState"]:
 			state_machine.transition_to("GroundState" if is_on_floor() else "AirState")
-	form_changed.emit(fd)
+	form_changed.emit(creature)
 	return true
+
+
+func _make_abilities(creature: FormData) -> Dictionary:
+	var moves := {}
+	var scripts: Array[Script] = [creature.primary, creature.secondary, creature.special, creature.evasion]
+	for i in SLOTS.size():
+		if scripts[i]:
+			var ab: Ability = scripts[i].new()
+			ab.setup(self, SLOTS[i], creature)
+			moves[SLOTS[i]] = ab
+	return moves
+
+
+## Copies with a duration (bosses) end by themselves, as soon as Doppler fits.
+func _tick_disguise(delta: float) -> void:
+	if _disguise == null or form.disguise_duration <= 0.0:
+		return
+	disguise_time = maxf(disguise_time - delta, 0.0)
+	if disguise_time <= 0.0 and _has_room(forms[&"doppler"].size):
+		revert()
 
 
 ## Is there space to grow into `size` with the feet anchored where they are?
@@ -418,20 +454,13 @@ func learn_all() -> void:
 		learn_form(id)
 
 
-# ---- Disguise / mist (Doppler & X) -----------------------------------------------
+# ---- Cover / mist ----------------------------------------------------------------
 
-func set_disguise(id: StringName, color: Color, size: Vector2) -> void:
-	disguise_id = id
-	_apply_look(color, size)
-	Juice.burst(self, body_center(), color, 12, 120.0, 3.0)
-	Juice.flash(body_rect, 0.08)
-
-
-func break_disguise() -> void:
-	if disguise_id == &"":
+## Attacking or being hit gives Doppler away. The body and its moves stay.
+func blow_cover() -> void:
+	if cover == &"":
 		return
-	disguise_id = &""
-	_apply_look(form.color, form.size)
+	cover = &""
 	Juice.burst(self, body_center(), form.color, 10, 120.0, 3.0)
 
 
@@ -439,7 +468,7 @@ func break_disguise() -> void:
 func ignored_by(enemy: Node) -> bool:
 	if mist:
 		return false
-	return disguise_id != &"" and "data" in enemy and enemy.data and enemy.data.id == disguise_id
+	return cover != &"" and enemy.creature().disguise_group == cover
 
 
 func _set_mist(on: bool) -> void:
@@ -469,15 +498,17 @@ func receive_hit(info: DamageInfo) -> int:
 		return Combat.Result.PARRIED
 	if is_invulnerable():
 		return Combat.Result.IGNORED
-	break_disguise()
+	blow_cover()
 	health.take_damage(info.amount, info.source)
 	if is_dead():
 		return Combat.Result.HIT
-	velocity = info.knockback
 	invuln = HURT_IFRAMES
-	hurt_stun = maxf(info.stun, 0.25)
 	Juice.flash(body_rect, 0.1)
 	Juice.blink(visual, HURT_IFRAMES)
+	if current_ability and current_ability.has_super_armor() and not info.launch:
+		return Combat.Result.HIT
+	velocity = info.knockback / maxf(form.poise, 0.1)
+	hurt_stun = maxf(info.stun, 0.25)
 	Juice.squash(visual, Vector2(0.7, 1.3), 0.2)
 	cancel_ability()
 	state_machine.transition_to("HurtState")
@@ -517,6 +548,6 @@ func respawn() -> void:
 	body_rect.self_modulate = Color.WHITE
 	visual.scale = Vector2.ONE
 	visual.visible = true
-	set_form(&"doppler", true)
+	become(forms[&"doppler"], true)
 	state_machine.transition_to("GroundState")
 	Juice.blink(visual, 1.0)

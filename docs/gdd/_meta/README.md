@@ -3,7 +3,7 @@ type: index
 category: meta
 tags: [gdd/index]
 aliases: [Working on this GDD, GDD guide]
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Working on this GDD
@@ -40,7 +40,7 @@ Every content page starts with YAML. Shared keys:
 | `updated` | date | `YYYY-MM-DD`; bump when the numbers change |
 | `data` / `script` / `code` | path | Repo-relative path of the matching `.tres` / `.gd` |
 
-Per type, numbers are grouped: characters `movement:` + `moves:`, enemies `stats:` + `attack:`, mechanics `params:`. Keep names equal to the `FormData` / `EnemyData` property names where one exists (`max_fall`, `jump_velocity`, `poise`…) so [`tools/gdd_check.gd`](../../../tools/gdd_check.gd) can compare them. Exceptions it knows: `walk_speed` ↔ `move_speed`, `stats.max_health` ↔ `max_health`, `attack.damage` ↔ `attack_damage`, etc.
+Per type, numbers are grouped: characters `movement:` + `moves:`, enemies `stats:` + `attack:` + `movement:` + `moves:`, both `disguise:`, mechanics `params:`. Keep names equal to the `FormData` / `EnemyData` property names where one exists (`max_fall`, `jump_velocity`, `poise`…) so [`tools/gdd_check.gd`](../../../tools/gdd_check.gd) can compare them. Exceptions it knows: `walk_speed` ↔ `move_speed`, `stats.max_health` ↔ `max_health`, `attack.damage` ↔ `attack_damage`, etc.
 
 The **Bases** in `_meta/` read nested numbers with formulas (`note.movement.walk_speed`), so a number lives only in the page.
 

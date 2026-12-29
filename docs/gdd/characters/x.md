@@ -23,10 +23,13 @@ moves:
   secondary: Stomp
   special: Rage
   evasion: Mist Form
+disguise:                 # when copied; see mechanics/disguise.md
+  duration: 0             # no limit
+  cooldown: 30
 data: src/forms/x.tres
 rig: art/spine/x/
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # X (Choleric)

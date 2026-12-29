@@ -7,12 +7,13 @@ extends RefCounted
 ## their work in _start() and never enter the player's AbilityState.
 
 var player: DopplerPlayer
+var creature: FormData         ## the body this move belongs to
 var slot: StringName = &""
 var display_name := "Ability"
 var cooldown := 0.3
 var cd_left := 0.0
 var takes_control := true      ## false = fire-and-forget (Shot, Grenade, Rage...)
-var damaging := true           ## breaks disguise and scales with attack speed
+var damaging := true           ## blows cover and scales with attack speed
 var t := 0.0                   ## seconds since start (attack-speed scaled)
 var has_hit := false
 var hit_list: Array = []
@@ -23,8 +24,9 @@ var up_boost := 300.0          ## upward speed an up-aimed move gives in the air
 var last_aim := Vector2.ZERO   ## the aim this move used (set by aim())
 
 
-func setup(p: DopplerPlayer, slot_: StringName) -> void:
+func setup(p: DopplerPlayer, slot_: StringName, creature_: FormData) -> void:
 	player = p
+	creature = creature_
 	slot = slot_
 	_configure()
 
@@ -44,7 +46,7 @@ func start() -> void:
 	hit_list.clear()
 	last_aim = Vector2.ZERO
 	if damaging:
-		player.break_disguise()
+		player.blow_cover()
 	var airborne := not player.is_on_floor()
 	_start()
 	if damaging and air_hang and airborne:
@@ -83,6 +85,11 @@ func try_parry(_info: DamageInfo) -> bool:
 
 ## True while the player should ignore damage.
 func grants_invulnerability() -> bool:
+	return false
+
+
+## True while hits hurt but don't interrupt (Brute's windup).
+func has_super_armor() -> bool:
 	return false
 
 

@@ -18,7 +18,7 @@ flags:
   launchable: false
 data: src/enemies/dummy.tres
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Training Dummy
@@ -27,6 +27,7 @@ Test target for the prototype. Never moves on its own or attacks, and revives th
 
 - Shows **DPS** (3 s window) and the **last hit** above its head.
 - Takes only 25 % knockback and is never Launched, but it can still be lifted and [juggled](../mechanics/juggling.md), which makes it a practice target for air combos.
+- Has no moves, so [Disguise](../mechanics/disguise.md) skips it.
 - Placed by the test zone's `DummySpawns` markers.
 
 Shared enemy rules: see [Enemies overview](README.md).

@@ -2,7 +2,7 @@
 type: index
 tags: [gdd/index]
 category: mechanics
-updated: 2026-12-12
+updated: 2026-12-29
 ---
 
 # Mechanics
@@ -10,6 +10,7 @@ updated: 2026-12-12
 | Mechanic | Category | File |
 |---|---|---|
 | Form Switching | Core | [form-switching.md](form-switching.md) |
+| Disguise (copying creatures) | Core | [disguise.md](disguise.md) |
 | Knowing (learning forms) | Progression | [knowing.md](knowing.md) |
 | Knockback, Launch & Terrain Impact | Combat | [knockback-and-terrain.md](knockback-and-terrain.md) |
 | Juggling | Combat | [juggling.md](juggling.md) |

@@ -67,7 +67,7 @@ func _update(delta: float) -> bool:
 				_target = caught
 				_hook = _target_center()
 				has_hit = true
-				player.break_disguise()
+				player.blow_cover()
 				Juice.hitstop(0.05)
 				Juice.burst(player, _hook, Color(1, 0.6, 0.7), 8, 120.0, 3.0)
 				_pin = _target_center()

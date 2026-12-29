@@ -7,7 +7,7 @@ tags: [gdd/tech]
 aliases: [Controls (technical), Key bindings]
 source: src/globals/game_settings.gd
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Input Map
@@ -27,6 +27,7 @@ The design view of the controls is in the [hub](../../GDD.md#4-controls). This p
 | `special` | K | Slot 3 move |
 | `evasion` | L | Slot 4 move |
 | `form_1` … `form_4` | 1 – 4 | [Form switching](../mechanics/form-switching.md) |
+| `revert` | Q | Back to Doppler's own body |
 | `pause` | Esc | Not rebindable |
 
 Keys are **physical** keycodes, so the layout stays in the same place on AZERTY/QWERTZ.

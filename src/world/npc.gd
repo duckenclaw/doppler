@@ -2,7 +2,7 @@
 class_name NPC
 extends Node2D
 ## One of the four people. Interacting builds "knowing"; at `talks_needed`
-## Doppler learns their form. Copyable by Doppler's Disguise.
+## Doppler learns their form. Disguise can copy them before that.
 ##
 ## With a `timeline` set, Interact opens that Dialogic timeline; a finished
 ## conversation counts as one talk. Without one, the next of `lines` pops up in
@@ -46,6 +46,11 @@ func _process(_delta: float) -> void:
 func _update_hint() -> void:
 	if _hint:
 		_hint.text = "known" if talks >= talks_needed else "J: talk %d/%d" % [talks, talks_needed]
+
+
+## What Doppler becomes by copying this person.
+func creature() -> FormData:
+	return load(DopplerPlayer.FORM_PATHS[form_id])
 
 
 func interact(player: Node) -> void:

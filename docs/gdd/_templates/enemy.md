@@ -21,6 +21,14 @@ attack:
   cooldown: 
   knockback: [0, 0]
   super_armor: false
+movement:
+  can_jump: false
+moves:                    # 1 to 4; what Doppler gets by copying it
+  primary: 
+disguise:
+  group: 
+  duration: 0             # bosses only
+  cooldown: 30
 data: src/enemies/<id>.tres
 status: idea
 updated: "<% tp.date.now("YYYY-MM-DD") %>"
@@ -34,6 +42,9 @@ One line: its role in a fight.
 - **Patrol:** 
 - **Chase:** 
 - **Attack:** 
+
+## As a disguise
+- 
 
 ## Notes
 - 

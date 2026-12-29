@@ -20,13 +20,14 @@ const DEFAULT_BINDINGS := {
 	"form_2": [KEY_2],
 	"form_3": [KEY_3],
 	"form_4": [KEY_4],
+	"revert": [KEY_Q],
 	"pause": [KEY_ESCAPE],
 }
 
 ## Actions exposed in the rebind UI and persisted.
 const REBINDABLE: Array[String] = [
 	"left", "right", "up", "jump", "crouch", "primary", "secondary", "special", "evasion",
-	"form_1", "form_2", "form_3", "form_4",
+	"form_1", "form_2", "form_3", "form_4", "revert",
 ]
 
 

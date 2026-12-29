@@ -25,10 +25,13 @@ moves:
   secondary: Throw
   special: Rolling Boulder
   evasion: Stoneskin
+disguise:                 # when copied; see mechanics/disguise.md
+  duration: 0             # no limit
+  cooldown: 30
 data: src/forms/golem.tres
 rig: art/spine/golem/
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Golem (Phlegmatic)

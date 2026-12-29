@@ -2,7 +2,7 @@
 type: index
 tags: [gdd/index]
 category: enemies
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Enemies
@@ -30,7 +30,10 @@ All enemies are built in code from an `EnemyData` resource (`src/enemies/enemy_d
 | Dead | Death pop, then removed |
 
 ### Feedback
-Colour flash on hit, i-frame blink, orange telegraph before attacking, HP bar once damaged, and a death "pop" (freeze frame, burst, shrink). Enemies of the type Doppler is [disguised](../mechanics/status-effects.md) as ignore the player.
+Colour flash on hit, i-frame blink, orange telegraph before attacking, HP bar once damaged, and a death "pop" (freeze frame, burst, shrink). Enemies whose group Doppler is [disguised](../mechanics/disguise.md) as ignore it.
+
+### Copying
+Every enemy defines 1 to 4 moves, its jump rules, and a disguise group, duration and cooldown, so Doppler can become it. `EnemyData` extends `FormData` for this. See [Disguise](../mechanics/disguise.md).
 
 ### Spawning
 `EnemySpawner` spawns Grunts, Spitters and Brutes at its markers, by hand (debug F4) or automatically (F5; every 3 s, max 6 alive).
