@@ -72,6 +72,7 @@ bashable="Non-enemy things Froggy's Bash can launch (crates, traps, grenades, pr
 traps="Froggy's live traps (max 3)."
 projectiles="Live projectiles (player and enemy)."
 spawner="The test-zone EnemySpawner."
+nav="The level's NavGraph (A* for enemies); creates itself."
 
 [input]
 

@@ -16,6 +16,7 @@ const GLOBAL_GROUPS := {
 	"bashable": "Non-enemy things Froggy's Bash can launch (crates, traps, grenades, projectiles).",
 	"traps": "Froggy's live traps (max 3).",
 	"projectiles": "Live projectiles (player and enemy).",
+	"nav": "The level's NavGraph (A* for enemies); creates itself.",
 	"spawner": "The test-zone EnemySpawner.",
 }
 

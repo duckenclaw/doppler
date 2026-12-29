@@ -1,13 +1,14 @@
 class_name Enemy
 extends CharacterBody2D
 ## Greybox enemy: coloured square with Health, a small enum-state AI
-## (patrol/chase/attack, plus lunge, shield and flight), knockback, Launched terrain-impact damage, Stun and
-## Sticky statuses. Built entirely in code from an EnemyData resource so the
+## (patrol/chase/attack, plus lunge, charge, shield and flight), A* pathfinding
+## through NavGraph, knockback, Launched terrain-impact damage, Stun and Sticky
+## statuses. Built entirely in code from an EnemyData resource so the
 ## spawner can create any archetype.
 
 signal died(enemy: Enemy)
 
-enum S { PATROL, CHASE, WINDUP, RECOVER, LUNGE, SHIELD, STUNNED, LAUNCHED, DEAD }
+enum S { PATROL, CHASE, WINDUP, RECOVER, LUNGE, RETREAT, CHARGE, SHIELD, STUNNED, LAUNCHED, DEAD }
 
 const GRAVITY := 1500.0
 const LAUNCH_SPEED := 260.0          ## knockback above this enters Launched
@@ -25,6 +26,14 @@ const JUGGLE_H_DAMP := 0.35          ## sideways knockback kept on an airborne l
 const JUGGLE_GRAVITY := 0.5          ## gravity scale while being juggled (hang time)
 
 const CALM_AFTER := 6.0              ## seconds without seeing the player until a neutral forgets
+const REPATH := 0.3                  ## seconds between path updates
+const MELEE_LEVEL := 60.0            ## height difference still worth a melee attack
+const RETREAT_TIME := 2.5            ## longest run-off before a charge
+const CHARGE_TIME := 4.0             ## gives up a charge that never gets close
+const FIRST_BLOCK_IFRAMES := 0.25    ## one swing can't take both blocks of a double shield
+const DEFLECT_PUSH := 260.0
+const SHIELD_COLOR := Color(0.8, 0.9, 1.0)
+const DOUBLE_SHIELD_COLOR := Color(1.0, 0.8, 0.3)
 const FLY_DASH_SPEED := 640.0        ## same dash as Birdie's
 const FLY_DASH_TIME := 0.15
 const FLY_DASH_RANGE := 130.0
@@ -32,6 +41,10 @@ const FLY_ROAM := 100.0              ## how far a flier drifts from home
 const FLY_BRAKE := 700.0             ## slows a flier that was hit, since nothing lands it
 
 @export var data: EnemyData
+
+var route: Array[Dictionary] = []    ## patrol stops, [{pos, wait}]; see PlacedEnemy
+var ping_pong := false               ## walk the route back and forth instead of looping
+var attack_rate := 1.0               ## this enemy's own attack frequency
 
 var team: StringName = &"enemy"
 var state: S = S.PATROL
@@ -47,6 +60,17 @@ var _anger := 0.0                    ## a neutral creature fights while this is 
 var _lunging := false                ## the current windup ends in a leap
 var _tackle_next := false            ## creatures with a tackle alternate it with the bite
 var _shield_cd := 0.0
+var _blocks_left := 1                ## hits the raised shield still takes
+var _double_block := false
+var _run_speed := 0.0                ## run-up behind the current attack
+var _path: Array[Dictionary] = []    ## steps left, see NavGraph.path()
+var _path_found := false
+var _repath := 0.0
+var _path_jump := false              ## in the air on a jump the path asked for
+var _route_i := 0
+var _route_dir := 1
+var _route_snapped := false
+var _wait_left := 0.0
 var _iframes := 0.0
 var _shield: ColorRect
 var _home := Vector2.INF             ## where a flier hovers
@@ -155,6 +179,8 @@ func _physics_process(delta: float) -> void:
 		S.PATROL: _patrol(delta)
 		S.CHASE: _chase(delta)
 		S.LUNGE: _lunge()
+		S.RETREAT: _retreat(delta)
+		S.CHARGE: _charge(delta)
 		S.SHIELD: _hold_shield(delta)
 		S.WINDUP: _windup(delta)
 		S.RECOVER: _recover(delta)
@@ -205,6 +231,9 @@ func _player_visible() -> Node2D:
 func _set_state(s: S) -> void:
 	state = s
 	_state_time = 0.0
+	_path.clear()
+	_repath = 0.0
+	_path_jump = false
 
 
 func _patrol(delta: float) -> void:
@@ -213,6 +242,9 @@ func _patrol(delta: float) -> void:
 		return
 	if _player_visible():
 		_set_state(S.CHASE)
+		return
+	if not route.is_empty():
+		_follow_route(delta)
 		return
 	if is_on_wall() or (is_on_floor() and not _ground_ahead()):
 		facing = -facing
@@ -224,38 +256,192 @@ func _chase(delta: float) -> void:
 	if p == null:
 		_set_state(S.PATROL)
 		return
-	var dx := p.global_position.x - global_position.x
-	facing = signi(int(dx)) if absf(dx) > 2.0 else facing
-	var dist := absf(dx)
-	var want := float(facing) * data.chase_speed
-	if data.ranged:
-		if dist < data.keep_distance * 0.7:
-			want = -float(facing) * data.chase_speed
-		elif dist < data.keep_distance:
-			want = 0.0
-	elif dist < data.attack_range * 0.8:
-		want = 0.0
-	if is_on_floor() and not _ground_ahead(signi(int(want))):
-		want = 0.0
-	velocity.x = move_toward(velocity.x, want, 900.0 * delta)
-	var in_range := dist <= (data.keep_distance * 1.3 if data.ranged else data.attack_range)
-	if in_range and _attack_cd <= 0.0 and is_on_floor() and absf(p.global_position.y - global_position.y) < 120.0:
-		_start_windup()
-	elif data.can_jump and dist > data.attack_range and dist <= data.lunge_range and _attack_cd <= 0.0 and is_on_floor():
-		_start_windup(true)
+	var to := p.global_position - global_position
+	var dist := absf(to.x)
+	var level := absf(to.y) < (120.0 if data.ranged else MELEE_LEVEL)
+	var clear := level and (not data.ranged or _sees(p))
+	if is_on_floor() and _attack_cd <= 0.0:
+		if clear and dist <= (data.keep_distance * 1.3 if data.ranged else data.attack_range):
+			_face(to.x)
+			_start_windup()
+			return
+		if level and data.charge_range > 0.0 and dist >= data.charge_range:
+			_set_state(S.CHARGE)
+			return
+		if level and data.can_jump and dist > data.attack_range and dist <= data.lunge_range:
+			_face(to.x)
+			_start_windup(true)
+			return
+	if clear and dist < (data.keep_distance if data.ranged else data.attack_range * 0.8):
+		_face(to.x)
+		var back_off := data.ranged and dist < data.keep_distance * 0.7 and _ground_ahead(-facing)
+		_run(-facing * data.chase_speed if back_off else 0.0, delta)
+	else:
+		_go_to(p.global_position, data.chase_speed, delta, true)
 
+
+## Run off to get room for a charge.
+func _retreat(delta: float) -> void:
+	var p := _player_visible()
+	if p == null:
+		_set_state(S.PATROL)
+		return
+	var dx := p.global_position.x - global_position.x
+	_face(-dx)
+	_run(facing * data.chase_speed, delta)
+	var cornered := is_on_wall() or not _ground_ahead()
+	if absf(dx) >= data.charge_range or cornered or _state_time >= RETREAT_TIME:
+		_set_state(S.CHARGE if absf(dx) > data.lunge_range else S.CHASE)
+
+
+## Sprint at the player and end it in a lunging bite.
+func _charge(delta: float) -> void:
+	var p := _player_visible()
+	if p == null:
+		_set_state(S.PATROL)
+		return
+	var to := p.global_position - global_position
+	if is_on_floor() and absf(to.x) <= data.lunge_range and absf(to.y) < MELEE_LEVEL:
+		_face(to.x)
+		_tackle_next = false
+		_start_windup(true)
+	elif _state_time >= CHARGE_TIME:
+		_set_state(S.CHASE)
+	else:
+		_go_to(p.global_position, data.chase_speed, delta, true)
+
+
+func _sees(p: Node2D) -> bool:
+	return Combat.ray(self, global_position + Vector2(0, -data.size.y * 0.5), p.global_position + Vector2(0, -10), Combat.SOLID).is_empty()
+
+
+func _face(dx: float) -> void:
+	if absf(dx) > 2.0:
+		facing = 1 if dx > 0.0 else -1
+
+
+## Change speed on the ground. Creatures with a run-up build it slowly past a
+## trot; braking and turning are quick for everyone.
+func _run(want: float, delta: float) -> void:
+	var accel := 900.0
+	if data.trot_speed > 0.0 and velocity.x * want >= 0.0 and absf(want) > absf(velocity.x):
+		accel = data.accel_at(absf(velocity.x))
+	velocity.x = move_toward(velocity.x, want, accel * delta)
+
+
+# ---- Pathfinding -----------------------------------------------------------
+
+## Follow an A* path to `goal`. Returns false if there is no way there; with
+## `partial` it gets as close as it can instead.
+func _go_to(goal: Vector2, speed: float, delta: float, partial := false) -> bool:
+	if not is_on_floor():
+		if not _path_jump and not _path.is_empty():   # dropping off a ledge
+			_run(_direction_to(_path[0].pos.x) * speed, delta)
+		return true
+	_path_jump = false
+	_repath -= delta
+	if _repath <= 0.0:
+		_repath = REPATH
+		_path = NavGraph.of(self).path(data, global_position, goal, partial)
+		_path_found = not _path.is_empty()
+		# Don't walk back to the first point when already between it and the next,
+		# or at the very edge of a drop.
+		if _path.size() > 1 and _path[1].jump == Vector2.ZERO:
+			var ahead: float = _path[1].pos.x - _path[0].pos.x
+			if (global_position.x - _path[0].pos.x) * ahead > 0.0:
+				_path.pop_front()
+	while not _path.is_empty() and absf(_path[0].pos.x - global_position.x) < 8.0 and absf(_path[0].pos.y - global_position.y) < 12.0:
+		_path.pop_front()
+		if not _path.is_empty() and _path[0].jump != Vector2.ZERO:
+			velocity = _path[0].jump
+			_face(velocity.x)
+			_path_jump = true
+			Juice.squash(visual, Vector2(0.8, 1.25), 0.15)
+			return true
+	var x := goal.x
+	var dropping := false
+	if not _path.is_empty():
+		x = _path[0].pos.x
+		dropping = _path[0].pos.y > global_position.y + 12.0
+	elif absf(goal.y - global_position.y) > MELEE_LEVEL:
+		x = global_position.x   # as close as the path gets
+	var dir := _direction_to(x)
+	_face(dir * 10.0)
+	if dir != 0 and not dropping and not _ground_ahead(dir):
+		dir = 0
+	_run(dir * speed, delta)
+	return _path_found
+
+
+func _direction_to(x: float) -> int:
+	var dx := x - global_position.x
+	return 0 if absf(dx) < 4.0 else (1 if dx > 0.0 else -1)
+
+
+func _follow_route(delta: float) -> void:
+	_snap_route()
+	if _wait_left > 0.0:
+		_wait_left -= delta
+		_run(0.0, delta)
+		if _wait_left <= 0.0:
+			_next_waypoint()
+		return
+	var stop: Dictionary = route[_route_i]
+	var to: Vector2 = stop.pos - global_position
+	if is_on_floor() and absf(to.x) < 10.0 and absf(to.y) < 30.0:
+		_run(0.0, delta)
+		_wait_left = stop.wait
+		if _wait_left <= 0.0:
+			_next_waypoint()
+	elif not _go_to(stop.pos, data.move_speed, delta):
+		_wait_left = 0.5   # can't get there: skip it
+
+
+func _next_waypoint() -> void:
+	_repath = 0.0
+	if route.size() < 2:
+		return
+	if ping_pong and (_route_i + _route_dir < 0 or _route_i + _route_dir >= route.size()):
+		_route_dir = -_route_dir
+	_route_i = posmod(_route_i + _route_dir, route.size())
+
+
+## Markers don't have to sit exactly on the floor.
+func _snap_route() -> void:
+	if _route_snapped:
+		return
+	_route_snapped = true
+	for stop in route:
+		var pos: Vector2 = stop.pos + Vector2(0, -4)
+		var hit := Combat.ray(self, pos, pos + Vector2(0, 2000), Combat.SOLID)
+		if not hit.is_empty():
+			stop.pos = hit.position
+
+
+# ---- Attacks ---------------------------------------------------------------
 
 func _start_windup(lunge := false) -> void:
-	_lunging = lunge
 	_set_state(S.WINDUP)
-	velocity.x = 0.0
+	_lunging = lunge
+	_run_speed = absf(velocity.x)
+	if not _running_start():
+		velocity.x = 0.0
 	# Telegraph: orange tint + anticipation squash.
 	body_rect.self_modulate = Color(1.8, 1.1, 0.4)
 	Juice.squash(visual, Vector2(1.2, 0.8), data.attack_windup)
 
 
+## A lunge out of a run doesn't stop to wind up.
+func _running_start() -> bool:
+	return _lunging and data.trot_speed > 0.0 and _run_speed > data.trot_speed
+
+
 func _windup(delta: float) -> void:
-	velocity.x = move_toward(velocity.x, 0.0, 1200.0 * delta)
+	if _running_start():
+		_run(facing * data.chase_speed, delta)
+		_run_speed = absf(velocity.x)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, 1200.0 * delta)
 	if _state_time >= data.attack_windup:
 		body_rect.self_modulate = Color.WHITE
 		if _lunging:
@@ -270,7 +456,7 @@ func _windup(delta: float) -> void:
 			_set_state(S.LUNGE)
 			return
 		_do_attack()
-		_attack_cd = data.attack_cooldown
+		_attack_cd = data.next_cooldown(attack_rate)
 		_set_state(S.RECOVER)
 
 
@@ -280,8 +466,39 @@ func _lunge() -> void:
 	if landed or not Combat.query_rect(self, _attack_center(), data.attack_size, Combat.L_PLAYER).is_empty():
 		if not landed:
 			_do_attack()
-		_attack_cd = data.attack_cooldown
+		_attack_cd = data.next_cooldown(attack_rate)
 		_set_state(S.RECOVER)
+
+
+## Sometimes a double shield, shown in gold: the first hit only turns it into a
+## normal one, the second is deflected and stuns.
+func _raise_shield() -> void:
+	_double_block = randf() < data.double_block_chance
+	_blocks_left = 2 if _double_block else 1
+	_shield.color = DOUBLE_SHIELD_COLOR if _double_block else SHIELD_COLOR
+	_set_state(S.SHIELD)
+
+
+func _take_shield_hit(info: DamageInfo) -> int:
+	var center := global_position + Vector2(0, -data.size.y * 0.5)
+	_blocks_left -= 1
+	if _blocks_left > 0:
+		_iframes = FIRST_BLOCK_IFRAMES
+		_state_time = 0.0   # stays up for the second hit
+		_shield.color = SHIELD_COLOR
+		Juice.shake(0.15)
+		Juice.burst(self, center, DOUBLE_SHIELD_COLOR, 8, 140.0, 3.0)
+		return Combat.Result.BLOCKED
+	data.break_shield(self, center, info)
+	_iframes = data.shield_iframes
+	_shield_cd = data.shield_cooldown
+	Juice.blink(visual, data.shield_iframes)
+	_set_state(S.CHASE)
+	if not _double_block:
+		return Combat.Result.BLOCKED
+	if info.source is CharacterBody2D and not info.tags.has("bowl"):
+		info.source.velocity = Vector2(Combat.side(self, info.source, facing) * DEFLECT_PUSH, -120.0)
+	return Combat.Result.PARRIED   # projectiles fly back
 
 
 func _hold_shield(delta: float) -> void:
@@ -299,11 +516,27 @@ func _hover(delta: float) -> void:
 	if _player_visible():
 		_set_state(S.CHASE)
 		return
+	if not route.is_empty():
+		_fly_route(delta)
+		return
 	var from_home := global_position - _home
 	if is_on_wall() or absf(from_home.x) > FLY_ROAM:
 		facing = -signi(int(from_home.x)) if absf(from_home.x) > 1.0 else -facing
 	var want := Vector2(facing * data.move_speed, clampf(-from_home.y, -40.0, 40.0) + sin(_state_time * 2.0) * 15.0)
 	velocity = velocity.move_toward(want, data.air_accel * delta)
+
+
+## Fliers go straight from stop to stop.
+func _fly_route(delta: float) -> void:
+	var to: Vector2 = route[_route_i].pos - global_position
+	if _wait_left > 0.0:
+		_wait_left -= delta
+		if _wait_left <= 0.0:
+			_next_waypoint()
+	elif to.length() < 10.0:
+		_wait_left = maxf(route[_route_i].wait, 0.01)
+	_face(to.x)
+	velocity = velocity.move_toward(to.limit_length(data.move_speed), data.air_accel * delta)
 
 
 func _flee(delta: float) -> void:
@@ -321,7 +554,7 @@ func _flee(delta: float) -> void:
 	away.y = -absf(away.y)   # never into the ground
 	facing = 1 if away.x >= 0.0 else -1
 	if _attack_cd <= 0.0 and global_position.distance_to(p.global_position) < FLY_DASH_RANGE:
-		_attack_cd = data.attack_cooldown
+		_attack_cd = data.next_cooldown(attack_rate)
 		_dash_left = FLY_DASH_TIME
 		velocity = away * FLY_DASH_SPEED
 		Juice.squash(visual, Vector2(1.4, 0.7), 0.15)
@@ -352,13 +585,18 @@ func _do_attack() -> void:
 		if tackle:
 			Combat.deal(body, DamageInfo.make(data.tackle_damage * power, Vector2(facing, -0.4) * data.tackle_speed * power, self, 0.08, 0.3))
 			continue
-		Combat.deal(body, data.make_swing(self, Vector2(data.attack_knockback.x * facing, data.attack_knockback.y), power))
+		Combat.deal(body, data.make_swing(self, Vector2(data.attack_knockback.x * facing, data.attack_knockback.y), power, data.run_power(_run_speed)))
 
 
 func _recover(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 1200.0 * delta)
 	if _state_time >= data.attack_recovery:
-		_set_state(S.SHIELD if data.shield_time > 0.0 and _shield_cd <= 0.0 else S.CHASE)
+		if data.shield_time > 0.0 and _shield_cd <= 0.0:
+			_raise_shield()
+		elif data.charge_range > 0.0 and randf() < data.charge_chance:
+			_set_state(S.RETREAT)
+		else:
+			_set_state(S.CHASE)
 
 
 func _stunned(delta: float) -> void:
@@ -536,12 +774,7 @@ func receive_hit(info: DamageInfo) -> int:
 	_last_attacker = info.source if info.source else _last_attacker
 	_anger = CALM_AFTER
 	if state == S.SHIELD:
-		data.break_shield(self, global_position + Vector2(0, -data.size.y * 0.5), info)
-		_iframes = data.shield_iframes
-		_shield_cd = data.shield_cooldown
-		Juice.blink(visual, data.shield_iframes)
-		_set_state(S.CHASE)
-		return Combat.Result.BLOCKED
+		return _take_shield_hit(info)
 	if info.amount > 0.0:
 		health.take_damage(info.amount, info.source)
 		if data.dummy:

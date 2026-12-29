@@ -1,6 +1,5 @@
 extends Node2D
-## Test zone bootstrap: HUD, debug draw, training dummy, neutral creatures.
-## Each marker under NeutralSpawns is named after the enemy it places.
+## Test zone bootstrap: HUD, debug draw, training dummy.
 
 const DUMMY := preload("res://src/enemies/dummy.tres")
 
@@ -16,10 +15,6 @@ func _ready() -> void:
 	hud.player = player
 	hud.spawner = spawner
 	add_child(hud)
-	for m in $NeutralSpawns.get_children():
-		var n := Enemy.create(EnemySpawner.TYPES[StringName(m.name)])
-		add_child(n)
-		n.global_position = (m as Node2D).global_position
 	for m in $DummySpawns.get_children():
 		var d := Enemy.create(DUMMY)
 		add_child(d)

@@ -28,7 +28,7 @@ func update(delta: float) -> String:
 	var crouching := Input.is_action_pressed("crouch")
 	if f.can_walk and absf(h) > 0.01:
 		var speed := f.run_speed() * p.speed_mult * (0.4 if crouching else 1.0)
-		p.velocity.x = move_toward(p.velocity.x, h * speed, f.ground_accel * delta)
+		p.velocity.x = move_toward(p.velocity.x, h * speed, f.accel_at(p.velocity.x * signf(h)) * delta)
 		p.footstep(delta)
 	else:
 		p.velocity.x = move_toward(p.velocity.x, 0.0, f.ground_friction * delta)

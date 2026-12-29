@@ -19,6 +19,7 @@ attack_damage = 10.0
 attack_windup = 0.6
 attack_recovery = 0.4
 attack_cooldown = 1.8
+attack_randomness = 0.2
 ranged = true
 keep_distance = 230.0
 projectile_speed = 700.0

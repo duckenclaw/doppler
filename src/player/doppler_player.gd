@@ -213,6 +213,12 @@ func do_jump() -> void:
 	Juice.burst(self, global_position, Color(0.8, 0.8, 0.8), 6, 90.0, 3.0, 0.3, 60.0, Vector2.UP)
 
 
+## Running speed behind an attack; a lunge counts as the run it came from.
+func run_up_speed() -> float:
+	var speed := absf(velocity.x)
+	return speed if is_on_floor() else speed / maxf(form.jump_momentum, 1.0)
+
+
 func on_landed(fall_speed: float) -> void:
 	var k := clampf(fall_speed / 900.0, 0.0, 1.0)
 	Juice.squash(visual, Vector2(1.0 + 0.5 * k, 1.0 - 0.4 * k), 0.18)
