@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/forms/abilities/spit.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"archer"
+display_name = "Archer"
+color = Color(0.3, 0.6, 0.45, 1)
+size = Vector2(16, 32)
+max_health = 30.0
+move_speed = 50.0
+chase_speed = 85.0
+aggro_range = 420.0
+can_jump = false
+air_speed = 85.0
+attack_damage = 10.0
+attack_windup = 0.6
+attack_recovery = 0.4
+attack_cooldown = 1.8
+ranged = true
+keep_distance = 230.0
+projectile_speed = 700.0
+projectile_size = Vector2(14, 3)
+projectile_color = Color(0.95, 0.9, 0.7, 1)
+disguise_group = &"archers"
+primary = ExtResource("2")
+ability_names = PackedStringArray("Shoot", "", "", "")
+neutral = true

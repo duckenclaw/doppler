@@ -21,7 +21,23 @@ extends FormData
 @export var ranged := false
 @export var keep_distance := 0.0         ## ranged: preferred distance to the player
 @export var projectile_speed := 320.0
+@export var projectile_size := Vector2(8, 8)
+@export var projectile_color := Color(1, 0.5, 0.2)
+@export var air_attack_mult := 1.0       ## damage and knockback of attacks made in the air
+@export var lunge_range := 0.0           ## leaps at the player from this far (needs can_jump); 0 = never
+
+@export_group("Tackle")
+@export var tackle_damage := 0.0         ## 0 = no tackle
+@export var tackle_speed := 0.0
+
+@export_group("Shield")
+@export var shield_time := 0.0           ## seconds the shield stays up; 0 = no shield
+@export var shield_stun := 1.0           ## how long it stuns whoever hits it
+@export var shield_iframes := 0.6        ## invulnerability after it breaks
+@export var shield_cooldown := 2.0
 @export_group("")
+
+@export var neutral := false             ## leaves the player alone until hit
 
 @export var dummy := false               ## infinite health, never moves or attacks
 
@@ -32,8 +48,8 @@ func run_speed() -> float:
 
 
 ## The melee hit, shared by the enemy's AI and Doppler's copy of the move.
-func make_swing(source: Node, knockback: Vector2) -> DamageInfo:
-	var info := DamageInfo.make(attack_damage, knockback, source, 0.06, 0.25)
+func make_swing(source: Node, knockback: Vector2, power := 1.0) -> DamageInfo:
+	var info := DamageInfo.make(attack_damage * power, knockback * power, source, 0.06, 0.25)
 	info.stun = 0.3
 	return info
 
@@ -41,4 +57,32 @@ func make_swing(source: Node, knockback: Vector2) -> DamageInfo:
 ## The projectile, shared the same way. The caller places and adds it.
 func make_spit(source: Node, dir: Vector2) -> Projectile:
 	return Projectile.create(source.team, source, dir * projectile_speed, attack_damage,
-			Color(1, 0.5, 0.2), Vector2(8, 8))
+			projectile_color, projectile_size)
+
+
+func attack_power(airborne: bool) -> float:
+	return air_attack_mult if airborne else 1.0
+
+
+## Someone hit the raised shield: stun them and show it. Shared by the enemy and
+## Doppler's copy; each grants its own i-frames.
+func break_shield(holder: Node2D, center: Vector2, info: DamageInfo) -> void:
+	# A body flung into the shield isn't an attack by whoever flung it.
+	if is_instance_valid(info.source) and info.source.has_method("stun") and not info.tags.has("bowl"):
+		info.source.stun(shield_stun)
+	Juice.hitstop(0.08)
+	Juice.shake(0.3)
+	Juice.ring(holder, center, 40.0, Color(0.8, 0.9, 1.0), 0.25)
+	Juice.burst(holder, center, Color(0.8, 0.9, 1.0), 14, 200.0, 4.0)
+
+
+func make_shield_rect() -> ColorRect:
+	var r := ColorRect.new()
+	r.color = Color(0.8, 0.9, 1.0)
+	r.size = Vector2(5, size.y + 4)
+	return r
+
+
+## Shield position relative to the feet.
+func shield_position(facing: int) -> Vector2:
+	return Vector2(facing * (size.x * 0.5 + 4.0) - 2.5, -size.y - 2.0)

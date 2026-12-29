@@ -68,6 +68,13 @@ func _run() -> void:
 	await _test_disguise_duration()
 	await _test_disguise_jump_rules()
 	await _test_disguise_spitter_and_brute()
+	await _test_neutral()
+	await _test_wolf_ai()
+	await _test_wolf_copy()
+	await _test_giant_fly()
+	await _test_guard_shield()
+	await _test_guard_copy()
+	await _test_archer()
 	await _test_four_way_aim()
 	await _test_strike_up()
 	await _test_grapple_pin_and_throw()
@@ -513,6 +520,217 @@ func _test_disguise_spitter_and_brute() -> void:
 	await _seconds(0.5)
 	player.health.revive(1.0)
 	_form(&"doppler")
+
+
+## Doppler wearing an enemy's body at `pos`, facing right.
+func _wear(id: String, pos: Vector2) -> EnemyData:
+	var d: EnemyData = load("res://src/enemies/%s.tres" % id)
+	player.become(d, true)
+	_place(pos)
+	player.facing = 1
+	player.invuln = 0.0
+	player._buffer.clear()
+	return d
+
+
+func _anger(e: Enemy) -> void:
+	Combat.deal(e, DamageInfo.make(1.0, Vector2.ZERO, player, 0.0, 0.0))
+
+
+func _test_neutral() -> void:
+	for id in ["wolf", "giant_fly", "guard", "archer"]:
+		await _ready_to_copy(Vector2(1000, -2))
+		var e := _spawn(id, Vector2(1080, -2))
+		await _seconds(0.5)
+		check(e.state == Enemy.S.PATROL, "%s leaves Doppler alone" % id)
+		_anger(e)
+		await _seconds(0.6)
+		check(e.state != Enemy.S.PATROL, "%s reacts once hit" % id)
+		check(e.data.has_moves() and e.data.disguise_group != &"", "%s can be copied" % id)
+		player.global_position = Vector2(-600, -2)
+		await _seconds(2.0)  # let an attack and a raised shield run out
+		e._anger = 0.0
+		await _seconds(0.2)
+		player.global_position = Vector2(1000, -2)
+		await _seconds(0.3)
+		check(e.state == Enemy.S.PATROL, "%s calms down after losing Doppler" % id)
+	_clear_enemies()
+	await _frames(2)
+
+
+func _test_wolf_ai() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var e := _spawn("wolf", Vector2(1140, -2))
+	await _frames(5)
+	_anger(e)
+	var leapt := false
+	var hp := player.health.current_health
+	for i in 120:
+		await _frames(1)
+		leapt = leapt or (e.state == Enemy.S.LUNGE and e.velocity.x < -250.0)
+		if player.health.current_health < hp:
+			break
+	check(leapt, "an angry Wolf lunges at Doppler")
+	check(is_equal_approx(hp - player.health.current_health, 13.5), "its bite mid-lunge does 1.5x damage (%.1f)" % (hp - player.health.current_health))
+	_clear_enemies()
+	await _seconds(1.0)
+
+
+func _test_wolf_copy() -> void:
+	await _ready_to_copy(Vector2(900, -2))
+	var d := _wear("wolf", Vector2(900, -2))
+	await _frames(5)
+	Input.action_press("right")
+	await _seconds(0.5)
+	var run := player.velocity.x
+	player.press(&"jump")
+	await _frames(2)
+	check(run > 230.0 and player.velocity.x > run * 1.5, "a running Wolf jump turns the run-up into a lunge (%.0f -> %.0f)" % [run, player.velocity.x])
+	player.press(&"primary")
+	await _frames(8)
+	check(player.velocity.x > run * 1.4, "Bite keeps the lunge's speed (%.0f)" % player.velocity.x)
+	_release_all()
+	await _seconds(1.0)
+	var losses := {}
+	for airborne in [false, true]:
+		_wear("wolf", Vector2(1000, -40 if airborne else -2))
+		var e := _spawn("wolf", Vector2(1034, -40 if airborne else -2))
+		e.set_physics_process(false)
+		player.state_machine.transition_to("AirState" if airborne else "GroundState")
+		await _frames(1 if airborne else 4)
+		player.ability(&"primary").cd_left = 0.0
+		player.press(&"primary")
+		await _seconds(0.35)
+		losses[airborne] = e.data.max_health - e.health.current_health
+		_clear_enemies()
+		await _seconds(0.5)
+	check(is_equal_approx(losses[false], 9.0) and is_equal_approx(losses[true], 13.5), "Bite is stronger in the air (%s)" % losses)
+	var speeds := {}
+	for airborne in [false, true]:
+		_wear("wolf", Vector2(1000, -60 if airborne else -2))
+		var e := _spawn("wolf", Vector2(1040, -60 if airborne else -2))
+		await _frames(2)
+		var tackle := player.ability(&"secondary")
+		tackle.cd_left = 0.0
+		check(tackle.can_start(), "Tackle finds a target in reach")
+		Input.action_press("secondary")
+		player.start_ability(tackle)
+		player.state_machine.transition_to("AbilityState")
+		await _frames(2)
+		Input.action_release("secondary")
+		await _frames(2)
+		speeds[airborne] = e.velocity.length()
+		_clear_enemies()
+		await _seconds(0.6)
+	check(speeds[false] > 300.0 and speeds[true] > speeds[false] * 1.3 and speeds[true] < 760.0, "Tackle throws harder in the air, always less than Golem (%s)" % speeds)
+	check(d.can_jump, "the Wolf is the one new creature that jumps")
+
+
+func _test_giant_fly() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var e := _spawn("giant_fly", Vector2(1050, -60))
+	await _seconds(1.0)
+	check(absf(e.global_position.y + 60.0) < 20.0, "a Giant Fly hovers without gravity")
+	_anger(e)
+	await _seconds(1.2)
+	check(e.global_position.distance_to(player.global_position) > 150.0, "a hurt Giant Fly gets away")
+	_clear_enemies()
+	_wear("giant_fly", Vector2(1000, -60))
+	await _seconds(0.5)
+	check(absf(player.global_position.y + 60.0) < 1.0, "Doppler as a Giant Fly doesn't fall")
+	Input.action_press("right")
+	await _seconds(0.25)
+	var slow := player.velocity.x
+	await _seconds(0.75)
+	check(slow > 20.0 and slow < 90.0 and player.velocity.x > 180.0, "it accelerates slowly (%.0f, then %.0f)" % [slow, player.velocity.x])
+	_release_all()
+	Input.action_press("up")
+	await _seconds(0.4)
+	_release_all()
+	check(player.velocity.y < -40.0, "it flies up")
+	_wear("giant_fly", Vector2(1000, -10))
+	var g := _spawn("grunt", Vector2(1040, -2))
+	g.set_physics_process(false)
+	await _frames(3)
+	player.press(&"primary")
+	await _frames(4)
+	check(player.velocity.x > 500.0, "Dash is as fast as Birdie's")
+	await _seconds(0.3)
+	check(player.global_position.x > 1060.0 and g.health.current_health == 40.0, "and passes through enemies without damage")
+	_wear("giant_fly", Vector2(1000, 0))
+	Input.action_press("up")
+	await _seconds(0.5)
+	_release_all()
+	check(player.global_position.y < -10.0, "it takes off from the ground")
+	_form(&"doppler")
+	await _seconds(0.8)
+
+
+func _test_guard_shield() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var e := _spawn("guard", Vector2(1040, -2))
+	await _frames(5)
+	_anger(e)
+	for i in 180:
+		await _frames(1)
+		player.invuln = 1.0
+		if e.state == Enemy.S.SHIELD:
+			break
+	check(e.state == Enemy.S.SHIELD, "a Guard raises its shield after a slash")
+	_form(&"x")
+	player.invuln = 0.0
+	_place(e.global_position + Vector2(-34, 0))
+	player.facing = 1
+	var hp := e.health.current_health
+	player.press(&"primary")
+	await _frames(8)
+	check(e.health.current_health == hp, "hitting the shield does no damage")
+	check(player.state_machine.get_current_state_name() == "HurtState", "and stuns Doppler")
+	check(e.state != Enemy.S.SHIELD and e._iframes > 0.0, "the shield breaks and leaves i-frames")
+	check(Combat.deal(e, DamageInfo.make(5.0, Vector2.ZERO, player, 0.0, 0.0)) == Combat.Result.IGNORED, "hits during them are ignored")
+	_clear_enemies()
+	await _seconds(1.2)
+	check(player.state_machine.get_current_state_name() != "HurtState", "the stun wears off")
+
+
+func _test_guard_copy() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var d := _wear("guard", Vector2(1000, -2))
+	var e := _spawn("grunt", Vector2(1200, -2))
+	await _frames(5)
+	check(player.ability(&"primary").display_name == "Slash", "the Guard's melee move is called Slash")
+	player.press(&"secondary")
+	await _frames(4)
+	var hp := player.health.current_health
+	var hit := DamageInfo.make(10.0, Vector2(-200, 0), e, 0.0, 0.0)
+	check(Combat.deal(player, hit) == Combat.Result.BLOCKED and player.health.current_health == hp, "Doppler's Shield blocks a hit")
+	check(e.state == Enemy.S.STUNNED and player.invuln > 0.4, "stuns the attacker and grants i-frames")
+	await _frames(3)
+	check(player.current_ability == null and player.form == d, "and the move ends")
+	_clear_enemies()
+	await _seconds(1.0)
+
+
+func _test_archer() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var e := _spawn("archer", Vector2(1220, -2))
+	await _frames(5)
+	_anger(e)
+	var hp := player.health.current_health
+	await _seconds(2.0)
+	check(player.health.current_health < hp, "an angry Archer shoots Doppler")
+	_clear_enemies()
+	var d := _wear("archer", Vector2(1000, -2))
+	var g := _spawn("grunt", Vector2(1250, -2))
+	g.set_physics_process(false)
+	await _frames(3)
+	player.press(&"primary")
+	await _seconds(1.2)
+	check(is_equal_approx(g.health.current_health, 40.0 - d.attack_damage), "the copied Shoot hits from far away")
+	_clear_enemies()
+	player.health.revive(1.0)
+	_form(&"doppler")
+	await _seconds(0.5)
 
 
 func _test_four_way_aim() -> void:

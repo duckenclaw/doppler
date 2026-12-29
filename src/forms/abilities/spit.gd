@@ -1,5 +1,5 @@
 extends Ability
-## Spitter · Primary · Spit: the enemy's own projectile, aimed 4-way, with the
+## Spitter (Spit), Archer (Shoot) · Primary: the enemy's own projectile, aimed 4-way, with the
 ## numbers of the EnemyData it was copied from.
 
 var _data: EnemyData

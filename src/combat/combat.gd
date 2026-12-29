@@ -17,7 +17,7 @@ const L_NPC := 1 << 9
 
 const SOLID := L_TERRAIN | L_MIST | L_BREAKABLE
 
-enum Result { IGNORED, HIT, PARRIED }
+enum Result { IGNORED, HIT, PARRIED, BLOCKED }
 
 ## Recent attack shapes for the debug hitbox overlay: [{rect, color, until}]
 static var debug_shapes: Array = []

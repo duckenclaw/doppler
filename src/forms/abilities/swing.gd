@@ -1,8 +1,9 @@
 extends MeleeAbility
-## Grunt, Brute · Primary · Swing: the enemy's own melee attack, with the
-## timings, box and damage of the EnemyData it was copied from.
+## Grunt, Brute (Swing), Guard (Slash) · Primary: the enemy's own melee attack,
+## with the timings, box and damage of the EnemyData it was copied from.
 
 var _data: EnemyData
+var _power := 1.0
 
 
 func _configure() -> void:
@@ -16,8 +17,13 @@ func _configure() -> void:
 	box_size = _data.attack_size
 
 
+func _start() -> void:
+	_power = _data.attack_power(not player.is_on_floor())
+	super()
+
+
 func make_info() -> DamageInfo:
-	return _data.make_swing(player, push(_data.attack_knockback, aim_dir))
+	return _data.make_swing(player, push(_data.attack_knockback, aim_dir), _power)
 
 
 func has_super_armor() -> bool:

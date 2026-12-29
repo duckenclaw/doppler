@@ -201,8 +201,12 @@ func body_center() -> Vector2:
 func do_jump() -> void:
 	velocity.y = form.jump_velocity
 	var h := Input.get_axis("left", "right")
-	if form.jump_horizontal != 0.0 and absf(h) > 0.01:
-		velocity.x = h * form.jump_horizontal * speed_mult
+	if absf(h) > 0.01:
+		var kick := form.jump_horizontal * speed_mult
+		if velocity.x * h > 0.0:
+			kick = maxf(kick, absf(velocity.x) * form.jump_momentum)
+		if kick > 0.0:
+			velocity.x = h * kick
 	coyote = 0.0
 	jump_cut_done = not form.variable_jump
 	Juice.squash(visual, Vector2(0.7, 1.35), 0.2)
@@ -498,6 +502,8 @@ func receive_hit(info: DamageInfo) -> int:
 		return Combat.Result.PARRIED
 	if is_invulnerable():
 		return Combat.Result.IGNORED
+	if current_ability and current_ability.try_block(info):
+		return Combat.Result.BLOCKED
 	blow_cover()
 	health.take_damage(info.amount, info.source)
 	if is_dead():
@@ -513,6 +519,16 @@ func receive_hit(info: DamageInfo) -> int:
 	cancel_ability()
 	state_machine.transition_to("HurtState")
 	return Combat.Result.HIT
+
+
+## Lose control without taking damage (hitting a raised shield). Goes through
+## pending_state because it can happen in the middle of a move's update.
+func stun(seconds: float) -> void:
+	if god_mode or is_dead():
+		return
+	hurt_stun = seconds
+	Juice.flash(body_rect, 0.1)
+	pending_state = "HurtState"
 
 
 ## Self-inflicted damage (e.g. Birdie flying into a wall).
