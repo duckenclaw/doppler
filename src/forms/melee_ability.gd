@@ -13,6 +13,7 @@ var box_size := Vector2(30, 24)
 var windup_squash := Vector2(1.15, 0.85)
 var hit_squash := Vector2(0.85, 1.15)
 var lunge := 0.0               ## forward velocity during the active frames
+var keep_momentum := false     ## in the air, don't brake for the swing
 var aim_dir := Vector2.RIGHT   ## this swing's 4-way direction
 var _swung := false
 
@@ -22,12 +23,14 @@ const AIR_SWING_GRAVITY := 0.3
 func _start() -> void:
 	_swung = false
 	aim_dir = aim()
-	player.velocity.x *= 0.3
+	if not _gliding():
+		player.velocity.x *= 0.3
 	Juice.squash(player.visual, windup_squash, windup + 0.05)
 
 
 func _update(delta: float) -> bool:
-	player.velocity.x = move_toward(player.velocity.x, 0.0, 2400.0 * delta)
+	if not _gliding():
+		player.velocity.x = move_toward(player.velocity.x, 0.0, 2400.0 * delta)
 	# Mid-air swings hang until the hit comes out (air combos).
 	player.apply_gravity(delta, AIR_SWING_GRAVITY if t < windup + active and not player.is_on_floor() else 1.0)
 	if t >= windup and t < windup + active:
@@ -41,6 +44,10 @@ func _update(delta: float) -> bool:
 		_after_hit_check()
 	player.move_and_slide()
 	return t >= windup + active + recovery
+
+
+func _gliding() -> bool:
+	return keep_momentum and not player.is_on_floor()
 
 
 func make_info() -> DamageInfo:

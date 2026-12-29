@@ -6,6 +6,10 @@ const TYPES := {
 	&"grunt": preload("res://src/enemies/grunt.tres"),
 	&"spitter": preload("res://src/enemies/spitter.tres"),
 	&"brute": preload("res://src/enemies/brute.tres"),
+	&"wolf": preload("res://src/enemies/wolf.tres"),
+	&"giant_fly": preload("res://src/enemies/giant_fly.tres"),
+	&"guard": preload("res://src/enemies/guard.tres"),
+	&"archer": preload("res://src/enemies/archer.tres"),
 }
 
 @export var auto_spawn := false
@@ -28,19 +32,21 @@ func _process(delta: float) -> void:
 	if _timer <= 0.0:
 		_timer = interval
 		if alive() < max_alive:
-			spawn_next()
+			spawn_next(false)
 
 
+## Living enemies that count toward max_alive: not the dummy, not neutrals.
 func alive() -> int:
 	var n := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e is Enemy and not (e as Enemy).is_dead() and not (e as Enemy).data.dummy:
+		if e is Enemy and not (e as Enemy).is_dead() and not (e as Enemy).data.dummy and not (e as Enemy).data.neutral:
 			n += 1
 	return n
 
 
-func spawn_next() -> Enemy:
-	var keys := TYPES.keys()
+## Cycles through the types; the auto-spawner leaves neutral creatures out.
+func spawn_next(neutrals := true) -> Enemy:
+	var keys := TYPES.keys().filter(func(k): return neutrals or not TYPES[k].neutral)
 	var id: StringName = keys[_cycle % keys.size()]
 	_cycle += 1
 	return spawn(id)

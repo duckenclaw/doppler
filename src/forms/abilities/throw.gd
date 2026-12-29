@@ -3,8 +3,8 @@ extends "res://src/forms/abilities/bash.gd"
 ## slow time and pick a direction on the same 8-way wheel as Froggy's Bash;
 ## release to hurl the target that way. Golem himself stays put.
 
-const THROW_SPEED := 760.0
-const THROW_DAMAGE := 14.0
+var throw_speed := 760.0
+var throw_damage := 14.0
 
 
 func _configure() -> void:
@@ -24,7 +24,7 @@ func _launch() -> void:
 	if _dir.x != 0.0:
 		player.facing = int(signf(_dir.x))
 	if _target is Enemy:
-		var info := DamageInfo.make(THROW_DAMAGE * player.damage_mult, _dir * THROW_SPEED, player, 0.1, 0.45)
+		var info := DamageInfo.make(throw_damage * player.damage_mult, _dir * throw_speed, player, 0.1, 0.45)
 		info.launch = true
 		info.terrain_bonus = 2.0
 		info.stun = 0.5
@@ -35,7 +35,7 @@ func _launch() -> void:
 	elif _target is RigidBody2D:
 		var rb := _target as RigidBody2D
 		rb.freeze = false
-		rb.linear_velocity = _dir * THROW_SPEED
+		rb.linear_velocity = _dir * throw_speed
 		if rb.has_method("thrown"):
 			rb.thrown(player)
 	Juice.shake(0.35)

@@ -29,6 +29,9 @@ func setup(p: DopplerPlayer, slot_: StringName, creature_: FormData) -> void:
 	creature = creature_
 	slot = slot_
 	_configure()
+	var given := creature.ability_names[DopplerPlayer.SLOTS.find(slot)]
+	if given != "":
+		display_name = given   # shared moves are named by the creature
 
 
 ## Override: set display_name, cooldown, takes_control, damaging...
@@ -80,6 +83,11 @@ func cancellable() -> bool:
 
 ## Return true to parry an incoming hit (Stoneskin).
 func try_parry(_info: DamageInfo) -> bool:
+	return false
+
+
+## Return true to block an incoming hit outright (Guard's Shield).
+func try_block(_info: DamageInfo) -> bool:
 	return false
 
 

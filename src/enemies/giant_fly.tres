@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/forms/abilities/fly_dash.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"giant_fly"
+display_name = "Giant Fly"
+color = Color(0.35, 0.45, 0.3, 1)
+size = Vector2(24, 14)
+max_health = 20.0
+move_speed = 30.0
+chase_speed = 200.0
+aggro_range = 260.0
+can_jump = false
+can_fly = true
+gravity_scale = 0.0
+air_speed = 240.0
+air_accel = 220.0
+air_drag = 160.0
+attack_damage = 0.0
+attack_cooldown = 1.5
+disguise_group = &"flies"
+primary = ExtResource("2")
+ability_names = PackedStringArray("Dash", "", "", "")
+neutral = true

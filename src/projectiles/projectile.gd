@@ -79,7 +79,7 @@ func _on_body_entered(body: Node) -> void:
 			return
 		if r == Combat.Result.IGNORED:
 			return
-		_pop()
+		_pop()   # hit, or stopped by a shield
 		return
 	if body is StaticBody2D or body is TileMapLayer:
 		if body.has_method("receive_hit") and team == &"player":

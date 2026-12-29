@@ -20,10 +20,11 @@ Newest first. When a question is settled, move it to *Decisions* with the date a
 | Q3 | Target platforms beyond desktop? | GL Compatibility keeps web/mobile open. |
 | Q4 | Gamepad layout | No joypad bindings yet; see [Input map](tech/input-map.md#gamepad). |
 | Q5 | Spine runtime on Godot 4.8 | spine-godot vs the 4.8 beta is untested. |
-| Q6 | Which disguise groups are there, and who is in them? | Guards, wolves and rabbits are examples. Until this is settled each enemy is its own group, and copying a person fools no one. |
+| Q6 | Which disguise groups are there, and who is in them? | Guards and wolves exist now. Should Archers count as guards? Until this is settled each enemy is its own group, and copying a person fools no one. |
 | Q7 | Should simple enemies have the 30 s cooldown too? | Every creature uses the default for now; see [Disguise](mechanics/disguise.md). |
-| Q8 | Which enemies can jump? | None of the three do today, so their copies can't either. |
+| Q8 | Which enemies can jump? | Only the Wolf. Grunt, Spitter and Brute don't, so their copies can't either. |
 | Q9 | What keeps [Knowing](mechanics/knowing.md) worth it now that Disguise can copy an unknown person's moves? | Today: known forms work anywhere, with no cooldown. |
+| Q10 | Do neutral creatures defend their group? | Today only the one that was hit fights back. |
 
 ## Decisions
 

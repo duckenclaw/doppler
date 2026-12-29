@@ -23,6 +23,10 @@ func update(delta: float) -> String:
 		return "AbilityState"
 	var f := p.form   # after try_ability(): Disguise may have just changed it
 
+	if f.can_fly:
+		_fly(p, f, delta)
+		return ""
+
 	if p.buffered(&"jump"):
 		if f.can_jump and p.coyote > 0.0:
 			p.consume(&"jump")
@@ -73,6 +77,16 @@ func update(delta: float) -> String:
 		p.grab_ceiling = true
 		return "WallGrabState"
 	return ""
+
+
+## Giant Fly: no gravity, slow to pick up speed and slow to lose it.
+func _fly(p: DopplerPlayer, f: FormData, delta: float) -> void:
+	var want := Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "crouch")).limit_length()
+	if want == Vector2.ZERO:
+		p.velocity = p.velocity.move_toward(Vector2.ZERO, f.air_drag * delta)
+	else:
+		p.velocity = p.velocity.move_toward(want * f.air_speed * p.speed_mult, f.air_accel * delta)
+	p.move_and_slide()
 
 
 func Combat_gravity(p: DopplerPlayer, f: FormData) -> float:

@@ -17,6 +17,8 @@ func update(delta: float) -> String:
 	if p.try_ability():
 		return "AbilityState"
 	var f := p.form   # after try_ability(): Disguise may have just changed it
+	if f.can_fly:
+		return "AirState"
 	if f.can_jump and p.consume(&"jump"):
 		p.do_jump()
 		p.move_and_slide()

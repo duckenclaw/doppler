@@ -26,6 +26,7 @@ extends Resource
 @export var can_jump := true
 @export var jump_velocity := -460.0
 @export var jump_horizontal := 0.0       ## horizontal kick added on jump (Froggy)
+@export var jump_momentum := 0.0         ## jump speed as a multiple of the run-up; 0 = off (Wolf's lunge)
 @export var variable_jump := true
 @export var jump_cut := 0.45
 @export var air_jumps := 0
@@ -39,6 +40,7 @@ extends Resource
 @export var apex_gravity_scale := 1.0    ## gravity multiplier near the jump apex
 @export var apex_threshold := 90.0       ## |vy| below which apex gravity applies
 @export var max_fall := 800.0
+@export var can_fly := false             ## steers freely with air_speed / air_accel; pair with gravity_scale 0
 @export var can_float := false           ## hold jump while falling to slow descent
 @export var float_fall_speed := 70.0
 @export var can_wall_grab := false

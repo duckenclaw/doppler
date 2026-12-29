@@ -236,6 +236,20 @@ script = ExtResource("6")
 [node name="Dummy1" type="Marker2D" parent="DummySpawns" unique_id=737424239]
 position = Vector2(780, 0)
 
+[node name="NeutralSpawns" type="Node2D" parent="."]
+
+[node name="wolf" type="Marker2D" parent="NeutralSpawns"]
+position = Vector2(900, 0)
+
+[node name="giant_fly" type="Marker2D" parent="NeutralSpawns"]
+position = Vector2(1050, -70)
+
+[node name="guard" type="Marker2D" parent="NeutralSpawns"]
+position = Vector2(1250, 0)
+
+[node name="archer" type="Marker2D" parent="NeutralSpawns"]
+position = Vector2(1500, 0)
+
 [node name="EnemySpawner" type="Node2D" parent="." unique_id=556573726]
 script = ExtResource("7")
 
