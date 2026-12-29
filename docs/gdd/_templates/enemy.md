@@ -20,6 +20,8 @@ attack:
   windup: 
   recovery: 
   cooldown: 
+  attack_frequency: 1.0
+  attack_randomness: 0
   knockback: [0, 0]
   super_armor: false
 movement:
