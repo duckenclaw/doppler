@@ -61,6 +61,13 @@ func _run() -> void:
 	await _test_mist_gate()
 	await _test_npc_learning()
 	await _test_disguise_colors_restore()
+	_test_creature_data()
+	await _test_disguise_person()
+	await _test_disguise_enemy()
+	await _test_disguise_cover()
+	await _test_disguise_duration()
+	await _test_disguise_jump_rules()
+	await _test_disguise_spitter_and_brute()
 	await _test_four_way_aim()
 	await _test_strike_up()
 	await _test_grapple_pin_and_throw()
@@ -93,7 +100,7 @@ func _place(pos: Vector2) -> void:
 
 func _form(id: StringName) -> void:
 	player.set("_switch_cd", 0.0)
-	player.set_form(id, true)
+	player.become(player.forms[id], true)
 
 
 func _spawn(id: String, pos: Vector2) -> Enemy:
@@ -117,7 +124,7 @@ func _release_all() -> void:
 # ---- tests -------------------------------------------------------------------
 
 func _test_inputs() -> void:
-	for a in ["left", "right", "jump", "crouch", "primary", "secondary", "special", "evasion", "form_1", "form_2", "form_3", "form_4"]:
+	for a in ["left", "right", "jump", "crouch", "primary", "secondary", "special", "evasion", "form_1", "form_2", "form_3", "form_4", "revert"]:
 		check(InputMap.has_action(a), "input action '%s' provisioned" % a)
 
 
@@ -153,10 +160,10 @@ func _test_blocked_growth() -> void:
 	lid.global_position = Vector2(-600, -32)
 	await _frames(3)
 	player.set("_switch_cd", 0.0)
-	check(not player.set_form(&"golem"), "growing into Golem is blocked under a low ceiling")
+	check(not player.become(player.forms[&"golem"]), "growing into Golem is blocked under a low ceiling")
 	check(player.form.id == &"doppler", "form unchanged when blocked")
 	player.set("_switch_cd", 0.0)
-	check(player.set_form(&"froggy"), "shrinking into Froggy is allowed")
+	check(player.become(player.forms[&"froggy"]), "shrinking into Froggy is allowed")
 	lid.queue_free()
 	await _frames(2)
 
@@ -340,11 +347,11 @@ func _test_disguise_colors_restore() -> void:
 	await _seconds(0.2)
 	player.press(&"special")
 	await _seconds(0.3)
-	check(player.disguise_id == &"npc" and player.body_rect.color == npc.look_color, "Disguise copies the NPC's look")
+	check(player.form.id == &"froggy" and player.body_rect.color == npc.look_color, "Disguise copies the NPC's look")
 	check(player.body_rect.self_modulate == Color.WHITE, "disguise flash clears")
 	for id in [&"golem", &"birdie", &"x", &"froggy", &"doppler"]:
 		player.set("_switch_cd", 0.0)
-		player.set_form(id)
+		player.become(player.forms[id])
 		await _seconds(0.3)
 		var fd: FormData = player.forms[id]
 		check(player.body_rect.color == fd.color and player.body_rect.self_modulate == Color.WHITE,
@@ -355,6 +362,157 @@ func _test_disguise_colors_restore() -> void:
 		await _frames(1)
 	await _seconds(0.2)
 	check(player.body_rect.self_modulate == Color.WHITE, "overlapping flashes always reset")
+
+
+## Doppler at `pos`, Disguise ready, nothing else around to copy.
+func _ready_to_copy(pos: Vector2) -> void:
+	_clear_enemies()
+	_form(&"doppler")
+	_place(pos)
+	player.ability(&"special").cd_left = 0.0
+	player.invuln = 0.0
+	await _seconds(0.2)
+
+
+func _copy_nearest() -> void:
+	player.press(&"special")
+	await _frames(3)
+
+
+func _test_creature_data() -> void:
+	for id in ["grunt", "spitter", "brute"]:
+		var d: EnemyData = load("res://src/enemies/%s.tres" % id)
+		check(d.has_moves() and d.disguise_group != &"", "%s has a move and a disguise group" % id)
+		check(d.disguise_duration == 0.0 and d.disguise_cooldown == 30.0, "%s: no time limit, 30 s cooldown" % id)
+	check(not (load("res://src/enemies/dummy.tres") as FormData).has_moves(), "the Training Dummy has nothing to copy")
+
+
+func _test_disguise_person() -> void:
+	player.known_forms.clear()
+	var npc: NPC = zone.get_node("NPCs/NPC_golem")
+	await _ready_to_copy(npc.global_position + Vector2(20, -2))
+	var disguise := player.ability(&"special")
+	await _copy_nearest()
+	check(player.form == player.forms[&"golem"], "Disguise on Golem becomes Golem without knowing them")
+	check(player.abilities[player.form].size() == 4 and player.ability(&"primary").display_name == "Slam", "the copy has all four Golem moves")
+	check((player.collision.shape as RectangleShape2D).size == player.forms[&"golem"].size, "the copy has Golem's collision size")
+	check(player.known_forms.is_empty(), "copying doesn't teach the form")
+	await _seconds(0.2)
+	player.switch_to_slot(1)
+	check(player.form.id == &"doppler", "the active form's key leaves a copy, even of an unknown form")
+	check(disguise.cd_left > 29.0, "leaving a copy starts its 30 s cooldown (%.1f)" % disguise.cd_left)
+	await _copy_nearest()
+	check(player.form.id == &"doppler", "Disguise can't be used during the cooldown")
+	player.learn_all()
+	player._buffer.clear()  # the refused press is still buffered
+	disguise.cd_left = 0.0
+	await _seconds(0.2)
+	player.switch_to_slot(1)
+	await _seconds(0.2)
+	player.revert()
+	check(player.form.id == &"doppler" and disguise.cd_left == 0.0, "known forms on number keys don't use Disguise's cooldown")
+
+
+func _test_disguise_enemy() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var e := _spawn("grunt", Vector2(1034, -2))
+	await _frames(3)
+	player.facing = 1
+	await _copy_nearest()
+	check(player.form == e.data and player.body_rect.color == e.data.color, "Disguise becomes a Grunt")
+	check(player.form.run_speed() == e.data.chase_speed, "a copied enemy runs at its chase speed")
+	var hp := e.health.current_health
+	player.press(&"primary")
+	await _seconds(0.7)
+	check(is_equal_approx(e.health.current_health, hp - e.data.attack_damage), "the copied Swing deals the Grunt's damage")
+	check(player.form == e.data, "attacking doesn't end the copy")
+	player.invuln = 0.0
+	var hit := DamageInfo.make(1.0, Vector2(-50, 0), e, 0.0, 0.0)
+	Combat.deal(player, hit)
+	check(player.form == e.data, "being hit doesn't end the copy")
+	await _seconds(0.5)
+	player.revert()
+	check(player.form.id == &"doppler", "revert goes back to Doppler")
+
+
+func _test_disguise_cover() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var kin: EnemyData = load("res://src/enemies/spitter.tres").duplicate()
+	kin.disguise_group = &"grunt"
+	var a := _spawn("grunt", Vector2(1060, -2))
+	var b := Enemy.create(kin)
+	zone.add_child(b)
+	b.global_position = Vector2(1120, -2)
+	var c := _spawn("brute", Vector2(1180, -2))
+	await _frames(2)
+	player.become(a.data, true)
+	check(player.ignored_by(a) and player.ignored_by(b), "everyone in the copied group ignores Doppler")
+	check(not player.ignored_by(c), "other groups don't")
+	player.blow_cover()
+	check(not player.ignored_by(a) and player.form == a.data, "blown cover: noticed again, still a Grunt")
+
+
+func _test_disguise_duration() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var boss: EnemyData = load("res://src/enemies/grunt.tres").duplicate()
+	boss.disguise_duration = 0.6
+	boss.disguise_cooldown = 45.0
+	var e := Enemy.create(boss)
+	zone.add_child(e)
+	e.global_position = Vector2(1060, -2)
+	await _frames(2)
+	var disguise := player.ability(&"special")
+	await _copy_nearest()
+	check(player.form == boss and player.disguise_time > 0.0, "copying a boss starts its timer")
+	await _seconds(0.3)
+	check(player.form == boss, "the copy holds until its duration runs out")
+	await _seconds(0.5)
+	check(player.form.id == &"doppler" and disguise.cd_left > 44.0, "then Doppler returns, on the boss's own cooldown")
+
+
+func _test_disguise_jump_rules() -> void:
+	await _ready_to_copy(Vector2(-600, -2))
+	var hopper: EnemyData = load("res://src/enemies/grunt.tres").duplicate()
+	hopper.can_jump = true
+	hopper.jump_velocity = -400.0
+	for d: EnemyData in [load("res://src/enemies/grunt.tres"), hopper]:
+		player._buffer.clear()  # a body that can't jump never uses the press
+		player.become(d, true)
+		await _seconds(0.2)
+		player.press(&"jump")
+		await _frames(2)
+		check((player.velocity.y < -100.0) == d.can_jump, "a copied body jumps only if the creature can (can_jump=%s)" % d.can_jump)
+	await _seconds(0.8)
+
+
+func _test_disguise_spitter_and_brute() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var e := _spawn("grunt", Vector2(1150, -2))
+	e.set_physics_process(false)
+	player.become(load("res://src/enemies/spitter.tres"), true)
+	player.facing = 1
+	await _frames(3)
+	player.press(&"primary")
+	await _seconds(1.3)
+	check(e.health.current_health == 32.0, "the copied Spit hits for the Spitter's damage (hp %.0f)" % e.health.current_health)
+	_clear_enemies()
+	var brute: EnemyData = load("res://src/enemies/brute.tres")
+	player.become(brute, true)
+	player.invuln = 0.0
+	await _frames(3)
+	player.press(&"primary")
+	await _seconds(0.3)
+	var hit := DamageInfo.make(1.0, Vector2(-250, 0), null, 0.0, 0.0)
+	hit.team = &"enemy"
+	Combat.deal(player, hit)
+	check(player.current_ability != null, "a copied Brute keeps its super-armoured windup")
+	player.cancel_ability()
+	player.invuln = 0.0
+	Combat.deal(player, hit)
+	check(is_equal_approx(player.velocity.x, -250.0 / brute.poise), "a copied Brute takes knockback with its poise")
+	await _seconds(0.5)
+	player.health.revive(1.0)
+	_form(&"doppler")
 
 
 func _test_four_way_aim() -> void:

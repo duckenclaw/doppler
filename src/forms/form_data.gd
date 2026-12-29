@@ -1,13 +1,16 @@
 class_name FormData
 extends Resource
-## One of Doppler's forms: look, collision size, movement rules and the four
-## ability scripts (each extends Ability). Tune forms by editing their .tres.
+## A body Doppler can be: look, collision size, movement rules, one to four moves
+## (ability scripts, each extends Ability) and what Disguise needs to copy it.
+## The five forms use this directly; enemies extend it (EnemyData), so
+## DopplerPlayer.become() takes any creature. Tune by editing the .tres.
 
 @export var id: StringName = &"doppler"
 @export var display_name := "Doppler"
 @export var temperament := ""
 @export var color := Color(0.92, 0.92, 0.95)
 @export var size := Vector2(20, 20)
+@export var poise := 1.0                 ## knockback divisor (Brute > 1)
 
 @export_group("Ground")
 @export var can_walk := true
@@ -47,3 +50,19 @@ extends Resource
 @export var special: Script
 @export var evasion: Script
 @export var ability_names := PackedStringArray(["", "", "", ""])
+
+@export_group("Disguise")
+## Creatures of this group ignore Doppler in this body. Empty fools no one.
+@export var disguise_group: StringName = &""
+@export var disguise_duration := 0.0     ## seconds a copy lasts; 0 = no limit (only bosses set one)
+@export var disguise_cooldown := 30.0    ## Disguise's cooldown after leaving a copy
+
+
+## Ground speed when Doppler wears this body.
+func run_speed() -> float:
+	return move_speed
+
+
+## Disguise can only copy creatures that have something to use.
+func has_moves() -> bool:
+	return primary != null or secondary != null or special != null or evasion != null

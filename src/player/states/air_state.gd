@@ -13,7 +13,6 @@ func enter() -> void:
 
 func update(delta: float) -> String:
 	var p: DopplerPlayer = player
-	var f := p.form
 	if p.pending_state != "":
 		var s := p.pending_state
 		p.pending_state = ""
@@ -22,6 +21,7 @@ func update(delta: float) -> String:
 
 	if p.try_ability():
 		return "AbilityState"
+	var f := p.form   # after try_ability(): Disguise may have just changed it
 
 	if p.buffered(&"jump"):
 		if f.can_jump and p.coyote > 0.0:

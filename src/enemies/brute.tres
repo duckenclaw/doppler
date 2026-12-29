@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/forms/abilities/swing.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -20,3 +21,8 @@ attack_cooldown = 1.6
 attack_knockback = Vector2(420, -240)
 attack_size = Vector2(46, 36)
 super_armor_windup = true
+can_jump = false
+air_speed = 70.0
+primary = ExtResource("2")
+ability_names = PackedStringArray("Swing", "", "", "")
+disguise_group = &"brute"

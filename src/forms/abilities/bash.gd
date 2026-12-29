@@ -112,7 +112,7 @@ func _launch() -> void:
 		var info := DamageInfo.make(5.0, away * TARGET_SPEED, player, 0.08, 0.35)
 		info.launch = true
 		info.terrain_bonus = 1.5
-		player.break_disguise()
+		player.blow_cover()
 		Combat.deal(_target, info)
 		has_hit = true
 	elif _target is RigidBody2D and not _target.has_method("bash_push"):

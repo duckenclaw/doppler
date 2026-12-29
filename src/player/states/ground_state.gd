@@ -10,13 +10,13 @@ func enter() -> void:
 
 func update(delta: float) -> String:
 	var p: DopplerPlayer = player
-	var f := p.form
 	if p.pending_state != "":
 		var s := p.pending_state
 		p.pending_state = ""
 		return s
 	if p.try_ability():
 		return "AbilityState"
+	var f := p.form   # after try_ability(): Disguise may have just changed it
 	if f.can_jump and p.consume(&"jump"):
 		p.do_jump()
 		p.move_and_slide()
@@ -25,7 +25,7 @@ func update(delta: float) -> String:
 	var h := Input.get_axis("left", "right")
 	var crouching := Input.is_action_pressed("crouch")
 	if f.can_walk and absf(h) > 0.01:
-		var speed := f.move_speed * p.speed_mult * (0.4 if crouching else 1.0)
+		var speed := f.run_speed() * p.speed_mult * (0.4 if crouching else 1.0)
 		p.velocity.x = move_toward(p.velocity.x, h * speed, f.ground_accel * delta)
 		p.footstep(delta)
 	else:
