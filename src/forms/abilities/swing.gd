@@ -4,6 +4,7 @@ extends MeleeAbility
 
 var _data: EnemyData
 var _power := 1.0
+var _run_power := 1.0
 
 
 func _configure() -> void:
@@ -19,11 +20,12 @@ func _configure() -> void:
 
 func _start() -> void:
 	_power = _data.attack_power(not player.is_on_floor())
+	_run_power = _data.run_power(player.run_up_speed())
 	super()
 
 
 func make_info() -> DamageInfo:
-	return _data.make_swing(player, push(_data.attack_knockback, aim_dir), _power)
+	return _data.make_swing(player, push(_data.attack_knockback, aim_dir), _power, _run_power)
 
 
 func has_super_armor() -> bool:

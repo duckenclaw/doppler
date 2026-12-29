@@ -17,6 +17,8 @@ extends Resource
 @export var move_speed := 200.0
 @export var ground_accel := 2200.0
 @export var ground_friction := 2400.0
+@export var trot_speed := 0.0            ## speed where a run starts to build up; 0 = no run-up (Wolf)
+@export var run_accel := 0.0             ## acceleration from trot to full speed
 @export var heavy := false               ## slow screen-shaking steps + crush landing
 @export var step_interval := 0.45
 @export var crush_min_speed := 380.0     ## fall speed needed for a crush landing
@@ -63,6 +65,11 @@ extends Resource
 ## Ground speed when Doppler wears this body.
 func run_speed() -> float:
 	return move_speed
+
+
+## Ground acceleration at `speed` toward where the body is heading.
+func accel_at(speed: float) -> float:
+	return run_accel if trot_speed > 0.0 and speed >= trot_speed else ground_accel
 
 
 ## Disguise can only copy creatures that have something to use.

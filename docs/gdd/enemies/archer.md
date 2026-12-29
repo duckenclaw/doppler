@@ -21,6 +21,8 @@ attack:
   windup: 0.6
   recovery: 0.4
   cooldown: 1.8
+  attack_frequency: 1.0
+  attack_randomness: 0.2
   super_armor: false
 movement:
   can_jump: false
@@ -41,6 +43,7 @@ Neutral and fragile. Its arrows are more than twice as fast as a [Spitter's](spi
 
 ## Behaviour
 - Keeps its distance and fires an aimed arrow after a 0.6 s telegraph.
+- Only shoots when it can see the player; otherwise it walks to where it can.
 
 ## As a disguise
 - **Shoot** (J): the same arrow after the same windup, aimed 4-way. Can't jump.

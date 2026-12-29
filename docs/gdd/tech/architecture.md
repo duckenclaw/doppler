@@ -33,6 +33,7 @@ flowchart LR
 | [Characters](../characters/README.md) (movement block) | `src/forms/<id>.tres` (`FormData`) | `src/player/doppler_player.gd`, `src/player/states/` |
 | Character moves | `ability_names` + script refs in the `.tres` | `src/forms/abilities/<move>.gd` (extends `Ability` or `MeleeAbility`) |
 | [Enemies](../enemies/README.md) | `src/enemies/<id>.tres` (`EnemyData`) | `src/enemies/enemy.gd` |
+| [Pathfinding and placed enemies](../enemies/README.md#pathfinding) | `max_drop`, `PlacedEnemy` and `Waypoint` nodes | `src/world/nav_graph.gd`, `src/enemies/placed_enemy.gd` |
 | [Disguise](../mechanics/disguise.md) | `disguise_*` in any creature's `.tres` | `DopplerPlayer.become()`, `src/forms/abilities/disguise.gd` |
 | [Obstacles](../obstacles/README.md) | exported vars on the node | `src/world/<obstacle>.gd` |
 | [Knockback & terrain](../mechanics/knockback-and-terrain.md), [Juggling](../mechanics/juggling.md) | `DamageInfo` | `src/combat/` |
@@ -48,9 +49,9 @@ flowchart LR
 | `src/combat/` | `Combat` helpers, `DamageInfo` |
 | `src/forms/` | `FormData`, `Ability`, the 5 form resources, `abilities/` |
 | `src/player/` | Player scene, camera, states |
-| `src/enemies/` | `Enemy`, `EnemyData`, enemy resources |
+| `src/enemies/` | `Enemy`, `EnemyData`, `PlacedEnemy`, enemy resources |
 | `src/projectiles/` | Projectile, grenade, trap |
-| `src/world/` | Blocks, crate, mist gate, NPC, spawner |
+| `src/world/` | Blocks, crate, mist gate, NPC, spawner, waypoint, A* graph |
 | `src/levels/` | `test_zone.tscn` (main scene) |
 | `src/ui/` | Debug HUD and hitbox drawing |
 | `addons/` | Git submodules: `core`, `settings_kit`, `inventory_kit`, `components_kit` |
@@ -74,13 +75,15 @@ flowchart LR
 
 ## Global groups
 
-Declared in **Project Settings → Global Groups** (with descriptions) so they autocomplete in the editor: `player`, `enemies`, `npcs`, `interactable`, `bashable`, `traps`, `projectiles`, `spawner`.
+Declared in **Project Settings → Global Groups** (with descriptions) so they autocomplete in the editor: `player`, `enemies`, `npcs`, `interactable`, `bashable`, `traps`, `projectiles`, `nav`, `spawner`.
 
 ## Recipes
 
 **New move:** create `src/forms/abilities/<move>.gd` extending `Ability` (or `MeleeAbility`), override `_start`/`_update`, set `cooldown` and `takes_control`. Put it in a form's slot in the `.tres` and its name in `ability_names`. Document it in the character page's *Moves* table.
 
 **New enemy:** duplicate `src/enemies/grunt.tres`, change numbers, give it 1 to 4 moves (`swing.gd` and `spit.gd` reuse its attack numbers), set its jump rules and `disguise_*` properties, and add a page from the enemy template (`docs/gdd/_templates/enemy.md`) with the same numbers in frontmatter.
+
+**Enemy in a level:** see [Placing enemies](../enemies/README.md#placing-enemies). F9 draws hitboxes and the path each enemy follows.
 
 **New layer / group / action:** see [Physics layers](physics-layers.md) and [Input map](input-map.md); update `tools/sync_project_settings.gd`.
 

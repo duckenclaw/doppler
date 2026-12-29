@@ -10,6 +10,12 @@
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="8"]
 [ext_resource type="Script" path="res://src/dialogue/dialogue_actor.gd" id="9"]
 [ext_resource type="Script" path="res://src/world/dialogue_zone.gd" id="10"]
+[ext_resource type="Script" path="res://src/enemies/placed_enemy.gd" id="11"]
+[ext_resource type="Script" path="res://src/world/waypoint.gd" id="12"]
+[ext_resource type="Resource" path="res://src/enemies/wolf.tres" id="13"]
+[ext_resource type="Resource" path="res://src/enemies/giant_fly.tres" id="14"]
+[ext_resource type="Resource" path="res://src/enemies/guard.tres" id="15"]
+[ext_resource type="Resource" path="res://src/enemies/archer.tres" id="16"]
 
 [sub_resource type="RectangleShape2D" id="ZoneShape"]
 size = Vector2(16, 64)
@@ -236,19 +242,75 @@ script = ExtResource("6")
 [node name="Dummy1" type="Marker2D" parent="DummySpawns" unique_id=737424239]
 position = Vector2(780, 0)
 
-[node name="NeutralSpawns" type="Node2D" parent="."]
+[node name="Creatures" type="Node2D" parent="."]
 
-[node name="wolf" type="Marker2D" parent="NeutralSpawns"]
+[node name="Wolf" type="Node2D" parent="Creatures"]
 position = Vector2(900, 0)
+script = ExtResource("11")
+data = ExtResource("13")
 
-[node name="giant_fly" type="Marker2D" parent="NeutralSpawns"]
+[node name="Waypoint1" type="Marker2D" parent="Creatures/Wolf"]
+position = Vector2(-60, 0)
+script = ExtResource("12")
+wait = 1.0
+
+[node name="Waypoint2" type="Marker2D" parent="Creatures/Wolf"]
+position = Vector2(120, 0)
+script = ExtResource("12")
+
+[node name="Waypoint3" type="Marker2D" parent="Creatures/Wolf"]
+position = Vector2(40, 0)
+script = ExtResource("12")
+wait = 0.5
+
+[node name="GiantFly" type="Node2D" parent="Creatures"]
 position = Vector2(1050, -70)
+script = ExtResource("11")
+data = ExtResource("14")
 
-[node name="guard" type="Marker2D" parent="NeutralSpawns"]
+[node name="Waypoint1" type="Marker2D" parent="Creatures/GiantFly"]
+position = Vector2(-60, 0)
+script = ExtResource("12")
+
+[node name="Waypoint2" type="Marker2D" parent="Creatures/GiantFly"]
+position = Vector2(0, -50)
+script = ExtResource("12")
+
+[node name="Waypoint3" type="Marker2D" parent="Creatures/GiantFly"]
+position = Vector2(60, 0)
+script = ExtResource("12")
+
+[node name="Guard" type="Node2D" parent="Creatures"]
 position = Vector2(1250, 0)
+script = ExtResource("11")
+data = ExtResource("15")
+route = 1
 
-[node name="archer" type="Marker2D" parent="NeutralSpawns"]
+[node name="Waypoint1" type="Marker2D" parent="Creatures/Guard"]
+position = Vector2(-90, 0)
+script = ExtResource("12")
+wait = 1.5
+
+[node name="Waypoint2" type="Marker2D" parent="Creatures/Guard"]
+position = Vector2(90, 0)
+script = ExtResource("12")
+wait = 1.5
+
+[node name="Archer" type="Node2D" parent="Creatures"]
 position = Vector2(1500, 0)
+script = ExtResource("11")
+data = ExtResource("16")
+route = 1
+
+[node name="Waypoint1" type="Marker2D" parent="Creatures/Archer"]
+position = Vector2(-60, 0)
+script = ExtResource("12")
+wait = 2.0
+
+[node name="Waypoint2" type="Marker2D" parent="Creatures/Archer"]
+position = Vector2(70, 0)
+script = ExtResource("12")
+wait = 2.0
 
 [node name="EnemySpawner" type="Node2D" parent="." unique_id=556573726]
 script = ExtResource("7")

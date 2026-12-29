@@ -20,6 +20,17 @@ var _shape: CollisionShape2D
 func _ready() -> void:
 	_configure_layers()
 	_rebuild()
+	_terrain_changed()
+
+
+func _exit_tree() -> void:
+	_terrain_changed()
+
+
+## Enemies' paths have to be worked out again.
+func _terrain_changed() -> void:
+	if not Engine.is_editor_hint():
+		get_tree().call_group("nav", "mark_dirty")
 
 
 func _configure_layers() -> void:

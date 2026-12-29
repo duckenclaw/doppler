@@ -75,6 +75,16 @@ func _run() -> void:
 	await _test_guard_shield()
 	await _test_guard_copy()
 	await _test_archer()
+	await _test_nav_paths()
+	await _test_nav_jump()
+	await _test_path_chase()
+	await _test_waypoints()
+	await _test_waypoint_wait()
+	await _test_attack_frequency()
+	await _test_double_block()
+	await _test_wolf_charge()
+	await _test_wolf_retreat()
+	await _test_archer_sight()
 	await _test_four_way_aim()
 	await _test_strike_up()
 	await _test_grapple_pin_and_throw()
@@ -581,8 +591,11 @@ func _test_wolf_copy() -> void:
 	var d := _wear("wolf", Vector2(900, -2))
 	await _frames(5)
 	Input.action_press("right")
-	await _seconds(0.5)
+	await _seconds(0.25)
+	var trot := player.velocity.x
+	await _seconds(0.7)
 	var run := player.velocity.x
+	check(trot < 190.0 and run > 235.0, "a Wolf builds up from a trot to a run (%.0f, %.0f)" % [trot, run])
 	player.press(&"jump")
 	await _frames(2)
 	check(run > 230.0 and player.velocity.x > run * 1.5, "a running Wolf jump turns the run-up into a lunge (%.0f -> %.0f)" % [run, player.velocity.x])
@@ -670,6 +683,8 @@ func _test_guard_shield() -> void:
 	await _ready_to_copy(Vector2(1000, -2))
 	var e := _spawn("guard", Vector2(1040, -2))
 	await _frames(5)
+	e.data = e.data.duplicate()
+	e.data.double_block_chance = 0.0
 	_anger(e)
 	for i in 180:
 		await _frames(1)
@@ -730,6 +745,243 @@ func _test_archer() -> void:
 	_clear_enemies()
 	player.health.revive(1.0)
 	_form(&"doppler")
+	await _seconds(0.5)
+
+
+func _block(center: Vector2, size: Vector2) -> Block:
+	var b := Block.new()
+	b.size = size
+	zone.add_child(b)
+	b.global_position = center
+	return b
+
+
+## A private copy of an enemy's data, to change numbers on.
+func _spawn_copy(id: String, pos: Vector2, numbers: Dictionary) -> Enemy:
+	var d: EnemyData = load("res://src/enemies/%s.tres" % id).duplicate()
+	for k in numbers:
+		d.set(k, numbers[k])
+	var e := Enemy.create(d)
+	zone.add_child(e)
+	e.global_position = pos
+	return e
+
+
+func _test_nav_paths() -> void:
+	_clear_enemies()
+	_form(&"doppler")
+	_place(Vector2(-600, -2))
+	await _frames(3)
+	var nav := NavGraph.of(player)
+	var guard: EnemyData = load("res://src/enemies/guard.tres")
+	var along := nav.path(guard, Vector2(900, 0), Vector2(1300, 0))
+	check(along.size() > 10 and along[-1].pos.distance_to(Vector2(1300, 0)) < 24.0, "A* walks along the floor (%d steps)" % along.size())
+	var down := nav.path(guard, Vector2(1150, -137), Vector2(1000, 0))
+	check(not down.is_empty(), "A* finds the way down from a platform")
+	check(nav.path(guard, Vector2(1000, 0), Vector2(1150, -137)).is_empty(), "but not up, for someone who can't jump")
+	check(not nav.path(guard, Vector2(1000, 0), Vector2(1150, -137), true).is_empty(), "a partial path still gets close")
+	check(nav.path(guard, Vector2(780, 0), Vector2(670, 0)).is_empty(), "a breakable wall blocks the way")
+	var wall := _block(Vector2(1100, -100), Vector2(20, 200))
+	await _frames(2)
+	check(nav.path(guard, Vector2(1000, 0), Vector2(1200, 0)).is_empty(), "new terrain is picked up")
+	wall.queue_free()
+	await _frames(3)
+	check(not nav.path(guard, Vector2(1000, 0), Vector2(1200, 0)).is_empty(), "and so is terrain that breaks")
+
+
+func _test_nav_jump() -> void:
+	_clear_enemies()
+	_place(Vector2(-600, -2))
+	var a := _block(Vector2(1000, -400), Vector2(160, 14))
+	var b := _block(Vector2(1240, -400), Vector2(160, 14))
+	await _frames(3)
+	var wolf: EnemyData = load("res://src/enemies/wolf.tres")
+	var steps := NavGraph.of(player).path(wolf, Vector2(960, -407), Vector2(1280, -407))
+	check(steps.any(func(s): return s.jump != Vector2.ZERO), "a Wolf's path jumps over a gap")
+	var e := _spawn("wolf", Vector2(960, -410))
+	e.route = [{"pos": Vector2(1290, -410), "wait": 5.0}]
+	var lowest := -1000.0
+	for i in 420:
+		await _frames(1)
+		lowest = maxf(lowest, e.global_position.y)
+		if e.global_position.x > 1275.0:
+			break
+	check(e.global_position.x > 1275.0 and lowest < -380.0, "and it makes the jump (at %s)" % e.global_position)
+	a.queue_free()
+	b.queue_free()
+	_clear_enemies()
+	await _frames(3)
+
+
+func _test_path_chase() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var e := _spawn_copy("guard", Vector2(1100, -140), {"aggro_range": 500.0})
+	await _frames(10)
+	_anger(e)
+	var hp := player.health.current_health
+	for i in 420:
+		await _frames(1)
+		if player.health.current_health < hp:
+			break
+	check(e.global_position.y > -5.0, "a Guard comes down from its platform")
+	check(player.health.current_health < hp, "and attacks")
+	_clear_enemies()
+	await _seconds(0.6)
+
+
+func _test_waypoints() -> void:
+	_clear_enemies()
+	_form(&"doppler")
+	_place(Vector2(-600, -2))
+	var spot := PlacedEnemy.new()
+	spot.data = load("res://src/enemies/guard.tres").duplicate()
+	spot.data.move_speed = 150.0
+	spot.route = PlacedEnemy.Route.PING_PONG
+	spot.attack_frequency = 2.0
+	spot.position = Vector2(1000, 0)
+	for x in [0.0, 60.0, 120.0]:
+		var w := Waypoint.new()
+		w.position = Vector2(x, -20)
+		spot.add_child(w)
+	zone.add_child(spot)
+	var e := spot.enemy
+	var order: Array[int] = [e._route_i]
+	for i in 240:
+		await _frames(1)
+		if e._route_i != order[-1]:
+			order.append(e._route_i)
+	check(order.slice(0, 5) == [0, 1, 2, 1, 0], "a placed Guard walks its waypoints back and forth (%s)" % [order])
+	check(e.attack_rate == 2.0, "a placed enemy has its own attack frequency")
+	spot.queue_free()
+	await _frames(2)
+
+
+func _test_waypoint_wait() -> void:
+	_clear_enemies()
+	_place(Vector2(-600, -2))
+	var e := _spawn("archer", Vector2(1000, -2))
+	e.route = [{"pos": Vector2(1000, -2), "wait": 1.0}, {"pos": Vector2(1100, -2), "wait": 0.0}]
+	await _seconds(0.8)
+	check(absf(e.global_position.x - 1000.0) < 10.0, "it stays at a waypoint for its wait time")
+	await _seconds(1.0)
+	check(e.global_position.x > 1015.0, "then moves on")
+	_clear_enemies()
+	await _frames(2)
+
+
+func _test_attack_frequency() -> void:
+	var counts := {}
+	for rate in [1.0, 3.0]:
+		await _ready_to_copy(Vector2(1000, -2))
+		player.god_mode = true
+		var e := _spawn_copy("guard", Vector2(1035, -2), {"shield_time": 0.0, "attack_frequency": rate, "attack_cooldown": 2.0, "attack_randomness": 0.0})
+		await _frames(3)
+		_anger(e)
+		counts[rate] = 0
+		var was := e.state
+		for i in 720:
+			await _frames(1)
+			if e.state == Enemy.S.WINDUP and was != Enemy.S.WINDUP:
+				counts[rate] += 1
+			was = e.state
+	player.god_mode = false
+	check(counts[3.0] >= counts[1.0] * 2, "a higher attack_frequency attacks more often (%s)" % counts)
+	_clear_enemies()
+	await _frames(2)
+
+
+func _test_double_block() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var e := _spawn_copy("guard", Vector2(1040, -2), {"double_block_chance": 1.0})
+	await _frames(5)
+	e._raise_shield()
+	var hp := e.health.current_health
+	var hit := DamageInfo.make(5.0, Vector2.ZERO, player, 0.0, 0.0)
+	check(Combat.deal(e, hit) == Combat.Result.BLOCKED, "a double shield blocks the first hit")
+	await _frames(3)
+	check(e.state == Enemy.S.SHIELD and player.state_machine.get_current_state_name() != "HurtState", "stays up and doesn't stun")
+	await _seconds(0.3)
+	check(Combat.deal(e, hit) == Combat.Result.PARRIED and e.health.current_health == hp, "the second hit is deflected")
+	await _frames(3)
+	check(e.state != Enemy.S.SHIELD and player.state_machine.get_current_state_name() == "HurtState", "stuns the attacker and breaks the shield")
+	await _seconds(1.2)
+	e._iframes = 0.0
+	e._raise_shield()
+	var shot := Projectile.create(&"player", player, Vector2(600, 0), 4.0, Color.WHITE, Vector2(6, 6))
+	Combat.deal(e, hit)
+	await _seconds(0.3)
+	zone.add_child(shot)
+	shot.global_position = e.global_position + Vector2(-60, -17)
+	var sent_back := false
+	for i in 18:
+		await _frames(1)
+		sent_back = sent_back or (is_instance_valid(shot) and shot.team == &"enemy" and shot.velocity.x < 0.0)
+	check(sent_back, "a projectile is sent back")
+	if is_instance_valid(shot):
+		shot.queue_free()
+	_clear_enemies()
+	await _seconds(1.2)
+
+
+func _test_wolf_charge() -> void:
+	await _ready_to_copy(Vector2(900, -2))
+	var e := _spawn_copy("wolf", Vector2(1260, -2), {})
+	await _frames(5)
+	e._anger = 6.0
+	var charged := false
+	var hp := player.health.current_health
+	for i in 240:
+		await _frames(1)
+		charged = charged or e.state == Enemy.S.CHARGE
+		if player.health.current_health < hp:
+			break
+	var loss := hp - player.health.current_health
+	check(charged, "a Wolf that is far away charges right away")
+	check(loss > 19.0 and loss < 20.3, "a charge at full run does up to 2.25x damage (%.1f)" % loss)
+	_clear_enemies()
+	await _seconds(1.0)
+
+
+func _test_wolf_retreat() -> void:
+	await _ready_to_copy(Vector2(900, -2))
+	player.god_mode = true
+	var e := _spawn_copy("wolf", Vector2(935, -2), {"charge_chance": 1.0})
+	await _frames(3)
+	_anger(e)
+	var seen: Array[int] = []
+	var farthest := 0.0
+	for i in 420:
+		await _frames(1)
+		if e.state in [Enemy.S.RETREAT, Enemy.S.CHARGE, Enemy.S.LUNGE] and (seen.is_empty() or seen[-1] != e.state):
+			seen.append(e.state)
+		farthest = maxf(farthest, absf(e.global_position.x - player.global_position.x))
+		if seen.has(Enemy.S.CHARGE) and seen[-1] == Enemy.S.LUNGE:
+			break
+	player.god_mode = false
+	check(seen.slice(-3) == [Enemy.S.RETREAT, Enemy.S.CHARGE, Enemy.S.LUNGE], "a Wolf runs off, charges and lunges (%s)" % [seen])
+	check(farthest >= 290.0, "it gets enough distance first (%.0f)" % farthest)
+	_clear_enemies()
+	await _frames(2)
+
+
+func _test_archer_sight() -> void:
+	await _ready_to_copy(Vector2(1000, -2))
+	var wall := _block(Vector2(1100, -100), Vector2(20, 200))
+	var e := _spawn("archer", Vector2(1220, -2))
+	await _frames(5)
+	_anger(e)
+	var shot := false
+	for i in 90:
+		await _frames(1)
+		shot = shot or e.state == Enemy.S.WINDUP
+	check(not shot, "an Archer doesn't shoot at a wall")
+	wall.queue_free()
+	for i in 120:
+		await _frames(1)
+		shot = shot or e.state == Enemy.S.WINDUP
+	check(shot, "and shoots once it sees Doppler")
+	_clear_enemies()
+	player.health.revive(1.0)
 	await _seconds(0.5)
 
 
