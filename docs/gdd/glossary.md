@@ -3,7 +3,7 @@ id: glossary
 name: Glossary
 type: reference
 tags: [gdd/reference]
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Glossary
@@ -11,6 +11,8 @@ updated: 2026-11-19
 | Term                  | Meaning                                                                          | More                                                      |
 | --------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | **Form**              | One of the five bodies Doppler can be: Doppler, Golem, Birdie, X, Froggy         | [Form switching](mechanics/form-switching.md)             |
+| **Copy**              | A creature's body and moves, borrowed with Disguise                              | [Disguise](mechanics/disguise.md)                         |
+| **Cover**             | Being ignored by the copied creature's group, until Doppler attacks or is hit    | [Disguise](mechanics/disguise.md)                         |
 | **Knowing**           | Getting to know a person well enough to unlock their form                        | [Knowing](mechanics/knowing.md)                           |
 | **Slot**              | One of a form's four moves: Primary (J), Secondary (I), Special (K), Evasion (L) | [Controls](../GDD.md#4-controls)                          |
 | **Switch-cancel**     | Switching form to cancel the current move while keeping momentum                 | [Combos](mechanics/combo.md)                              |

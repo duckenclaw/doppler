@@ -11,7 +11,7 @@ params:
 keys: {golem: 1, birdie: 2, x: 3, froggy: 4, doppler: "active form's key again"}
 code: src/player/doppler_player.gd
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Form Switching
@@ -25,4 +25,5 @@ Doppler can become any form it [knows](knowing.md), instantly and mid-air. This 
 - Press 1–4 to become Golem, Birdie, X or Froggy; press the **active** form's number again to return to Doppler.
 - Each form has its own collision size, gravity, speed and jump rules (see [characters](../characters/README.md)).
 - **Growing needs room:** switching into a larger form is blocked if there isn't space above, with a red flash and a "no room" popup.
-- Unknown forms can't be chosen ("I don't know them yet").
+- **Q** returns to Doppler from any body.
+- Unknown forms can't be chosen ("I don't know them yet"), but [Disguise](disguise.md) can copy their person. Both go through the same `become()` function.

@@ -22,6 +22,9 @@ moves:
   secondary: 
   special: 
   evasion: 
+disguise:
+  duration: 0
+  cooldown: 30
 data: src/forms/<id>.tres
 rig: null
 status: idea

@@ -10,6 +10,7 @@ formulas:
   windup: note.attack.windup
   cooldown: note.attack.cooldown
   super_armor: note.attack.super_armor
+  disguise_group: note.disguise.group
 properties:
   formula.health:
     displayName: HP
@@ -25,6 +26,8 @@ properties:
     displayName: Cooldown (s)
   formula.super_armor:
     displayName: Super armour
+  formula.disguise_group:
+    displayName: Group
 views:
   - type: table
     name: Enemies
@@ -38,6 +41,7 @@ views:
       - formula.windup
       - formula.cooldown
       - formula.super_armor
+      - formula.disguise_group
       - status
     sort:
       - property: formula.health

@@ -25,10 +25,13 @@ moves:
   secondary: Slime Spit
   special: Trap
   evasion: Bash
+disguise:                 # when copied; see mechanics/disguise.md
+  duration: 0             # no limit
+  cooldown: 30
 data: src/forms/froggy.tres
 rig: null                 # no Spine rig yet
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Froggy (Sanguine)

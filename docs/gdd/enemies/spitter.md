@@ -21,9 +21,17 @@ attack:
   recovery: 0.5
   cooldown: 1.6
   super_armor: false
+movement:
+  can_jump: false
+moves:                    # what Doppler gets by copying it
+  primary: Spit
+disguise:                 # see mechanics/disguise.md
+  group: spitter
+  duration: 0             # no limit; only bosses set one
+  cooldown: 30
 data: src/enemies/spitter.tres
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Spitter
@@ -37,5 +45,8 @@ Ranged enemy that keeps its distance and spits projectiles at the player.
 ## Counterplay
 - Its projectiles can be **bashed** back by [Froggy](../characters/froggy.md) or [thrown](../characters/golem.md) by Golem, and **parried** by Golem's Stoneskin (reflected at ×1.5 damage).
 - Fragile (28 HP): a good target for Birdie's Dash or Froggy's Grapple to pull out of position.
+
+## As a disguise
+- **Spit** (J): the same projectile after the same 0.5 s windup, aimed 4-way. Moves at chase speed, can't jump.
 
 Shared enemy rules: see [Enemies overview](README.md).

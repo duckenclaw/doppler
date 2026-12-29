@@ -21,9 +21,17 @@ attack:
   cooldown: 1.6
   knockback: [420, -240]
   super_armor: true       # light hits don't interrupt the windup
+movement:
+  can_jump: false
+moves:                    # what Doppler gets by copying it
+  primary: Swing
+disguise:                 # see mechanics/disguise.md
+  group: brute
+  duration: 0             # no limit; only bosses set one
+  cooldown: 30
 data: src/enemies/brute.tres
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Brute
@@ -37,5 +45,8 @@ Large, slow, and hard to move. Resists light knockback and gets less [juggle](..
 
 ## Counterplay
 - Use launchers and terrain: [Golem's Slam](../characters/golem.md) into a wall, explosions, or Sticky to multiply terrain damage.
+
+## As a disguise
+- **Swing** (J): the same heavy hit, with the super-armoured windup. Keeps the Brute's poise, so knockback barely moves Doppler. Can't jump.
 
 Shared enemy rules: see [Enemies overview](README.md).

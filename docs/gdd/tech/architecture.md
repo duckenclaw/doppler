@@ -6,7 +6,7 @@ category: code
 tags: [gdd/tech]
 aliases: [Code structure, Folder layout]
 status: prototype
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Architecture
@@ -18,11 +18,11 @@ How the design maps onto the Godot project. Read this before adding a form, move
 ```mermaid
 flowchart LR
   GDD["docs/gdd/*.md<br/>frontmatter numbers"] -. "checked by tools/gdd_check.gd" .-> TRES
-  TRES["src/forms/*.tres<br/>src/enemies/*.tres"] --> FD["FormData / EnemyData"]
+  TRES["src/forms/*.tres<br/>src/enemies/*.tres"] --> FD["FormData<br/>(EnemyData extends it)"]
   FD --> P["DopplerPlayer<br/>(CharacterBody2D)"]
   FD --> E["Enemy"]
   P --> SM["StateMachine<br/>Ground · Air · WallGrab · Ability · Hurt · Dead"]
-  P --> AB["4 × Ability<br/>src/forms/abilities/*.gd"]
+  P --> AB["1–4 × Ability<br/>src/forms/abilities/*.gd"]
   AB --> C["Combat<br/>query_rect · deal · explode"]
   E --> C
   C --> J["Juice autoload<br/>hitstop · shake · numbers · combo"]
@@ -33,6 +33,7 @@ flowchart LR
 | [Characters](../characters/README.md) (movement block) | `src/forms/<id>.tres` (`FormData`) | `src/player/doppler_player.gd`, `src/player/states/` |
 | Character moves | `ability_names` + script refs in the `.tres` | `src/forms/abilities/<move>.gd` (extends `Ability` or `MeleeAbility`) |
 | [Enemies](../enemies/README.md) | `src/enemies/<id>.tres` (`EnemyData`) | `src/enemies/enemy.gd` |
+| [Disguise](../mechanics/disguise.md) | `disguise_*` in any creature's `.tres` | `DopplerPlayer.become()`, `src/forms/abilities/disguise.gd` |
 | [Obstacles](../obstacles/README.md) | exported vars on the node | `src/world/<obstacle>.gd` |
 | [Knockback & terrain](../mechanics/knockback-and-terrain.md), [Juggling](../mechanics/juggling.md) | `DamageInfo` | `src/combat/` |
 | [Game feel](../../GDD.md#8-game-feel) | — | `src/autoload/juice.gd` |
@@ -79,7 +80,7 @@ Declared in **Project Settings → Global Groups** (with descriptions) so they a
 
 **New move:** create `src/forms/abilities/<move>.gd` extending `Ability` (or `MeleeAbility`), override `_start`/`_update`, set `cooldown` and `takes_control`. Put it in a form's slot in the `.tres` and its name in `ability_names`. Document it in the character page's *Moves* table.
 
-**New enemy:** duplicate `src/enemies/grunt.tres`, change numbers, and add a page from the enemy template (`docs/gdd/_templates/enemy.md`) with the same numbers in frontmatter.
+**New enemy:** duplicate `src/enemies/grunt.tres`, change numbers, give it 1 to 4 moves (`swing.gd` and `spit.gd` reuse its attack numbers), set its jump rules and `disguise_*` properties, and add a page from the enemy template (`docs/gdd/_templates/enemy.md`) with the same numbers in frontmatter.
 
 **New layer / group / action:** see [Physics layers](physics-layers.md) and [Input map](input-map.md); update `tools/sync_project_settings.gd`.
 

@@ -23,9 +23,12 @@ const ALIASES := {
 	"attack.cooldown": "attack_cooldown",
 	"attack.knockback": "attack_knockback",
 	"attack.super_armor": "super_armor_windup",
+	"disguise.group": "disguise_group",
+	"disguise.duration": "disguise_duration",
+	"disguise.cooldown": "disguise_cooldown",
 }
 ## Sections whose keys are compared against same-named resource properties.
-const SECTIONS := ["", "movement", "stats", "attack"]
+const SECTIONS := ["", "movement", "stats", "attack", "disguise"]
 ## Top-level keys that share a name with a property but aren't tuning numbers.
 const SKIP := ["id", "color", "type", "data", "status", "updated", "name"]
 
