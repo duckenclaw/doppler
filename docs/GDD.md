@@ -109,6 +109,10 @@ Each character file has movement, moves (with cooldowns and damage), animation s
 | [Grunt](gdd/enemies/grunt.md) | Melee walker | Patrols, chases, telegraphed swing |
 | [Spitter](gdd/enemies/spitter.md) | Ranged | Keeps distance, fires projectiles that can be bashed or parried |
 | [Brute](gdd/enemies/brute.md) | Heavy | Large, high poise (resists light knockback), super-armoured slow swing |
+| [Wolf](gdd/enemies/wolf.md) | Neutral, lunging melee | Momentum jump; Bite and Tackle hit harder in the air |
+| [Giant Fly](gdd/enemies/giant_fly.md) | Neutral, harmless flier | Floats without gravity, dashes away |
+| [Guard](gdd/enemies/guard.md) | Neutral, shielded melee | Shield stuns whoever hits it |
+| [Archer](gdd/enemies/archer.md) | Neutral, ranged | Fast arrows |
 | [Training Dummy](gdd/enemies/training-dummy.md) | Test target | Infinite HP, shows damage/DPS |
 
 Each one can be copied with [Disguise](gdd/mechanics/disguise.md). Shared AI states and feedback: [Enemies overview](gdd/enemies/README.md).
@@ -147,7 +151,7 @@ Each one can be copied with [Disguise](gdd/mechanics/disguise.md). Shared AI sta
 
 - Greybox only: coloured squares for terrain, enemies, Doppler and its forms.
 - All five forms with full movesets.
-- Three enemy types + training dummy.
+- Three enemy types, four neutral creatures + training dummy.
 - A **test zone** with platforms, walls, breakables, mist gate, crates, the four NPCs (interact 3× to learn a form) and an enemy spawner.
 - **Debug HUD:** form, state, velocity, cooldowns, combo, enemies, FPS, time scale. Hotkeys:
 

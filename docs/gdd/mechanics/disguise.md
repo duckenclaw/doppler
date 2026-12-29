@@ -23,7 +23,7 @@ Doppler's Special turns it into the nearest creature, person or enemy, with ever
 | Property | Meaning | In the `.tres` |
 |---|---|---|
 | **Moves** | 1 to 4, in the usual slots (J / I / K / L). A creature without moves can't be copied | `primary` … `evasion` |
-| **Jump** | Its own jump physics, or no jump | `can_jump`, `jump_velocity`, … |
+| **Jump** | Its own jump physics, or no jump | `can_jump`, `jump_velocity`, `jump_momentum`, `can_fly`, … |
 | **Group** | Who the copy fools: guards, wolves, rabbits… | `disguise_group` |
 | **Duration** | How long the copy lasts. Only bosses have one; for everyone else it is 0, no limit | `disguise_duration` |
 | **Cooldown** | Wait before the next Disguise, counted from leaving the copy. 30 s unless the creature sets its own | `disguise_cooldown` |
@@ -37,6 +37,10 @@ Body size, speed and [poise](../glossary.md) come with the body too. Health stay
 | [Grunt](../enemies/grunt.md) | Swing | no | `grunt` | none | 30 s |
 | [Spitter](../enemies/spitter.md) | Spit | no | `spitter` | none | 30 s |
 | [Brute](../enemies/brute.md) | Swing | no | `brute` | none | 30 s |
+| [Wolf](../enemies/wolf.md) | Bite, Tackle | yes, a momentum lunge | `wolves` | none | 30 s |
+| [Giant Fly](../enemies/giant_fly.md) | Dash | no, it flies | `flies` | none | 30 s |
+| [Guard](../enemies/guard.md) | Slash, Shield | no | `guards` | none | 30 s |
+| [Archer](../enemies/archer.md) | Shoot | no | `archers` | none | 30 s |
 | [Golem](../characters/golem.md) | Slam, Throw, Rolling Boulder, Stoneskin | no | none | none | 30 s |
 | [Birdie](../characters/birdie.md) | Shot, Grenade, Flight, Dash | yes, plus an air jump | none | none | 30 s |
 | [X](../characters/x.md) | Strike, Stomp, Rage, Mist Form | yes | none | none | 30 s |

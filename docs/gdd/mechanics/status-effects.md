@@ -19,7 +19,7 @@ updated: 2026-12-29
 
 | Status | Applied by | Effect |
 |---|---|---|
-| **Stunned** | Most hits (hit stun), Shout (1 s), Stoneskin parry | No AI control until it runs out and the enemy is on the floor |
+| **Stunned** | Most hits (hit stun), Shout (1 s), Stoneskin parry, [Guard's Shield](../enemies/guard.md) (1 s, also stuns Doppler) | No AI control until it runs out and the enemy is on the floor |
 | **Launched** | Knockback above the launch speed, launch-flagged hits | Ballistic flight; [terrain impact](knockback-and-terrain.md) damage and bowling |
 | **Juggled** | Lift hits on an airborne enemy | Half gravity; each further airborne hit lifts higher; resets on landing (see [Juggling](juggling.md)) |
 | **Sticky** | [Froggy's Slime Spit](../characters/froggy.md) | Lasts 6 s; spreads to enemies it touches and links them with a spring (flinging one drags the others); ×1.5 terrain damage; green overlay |

@@ -6,6 +6,7 @@ tags: [gdd/enemy]
 role: 
 color: "#FFFFFF"
 size: [22, 22]
+neutral: false            # true: ignores Doppler until hit
 stats:
   max_health: 
   poise: 1.0
